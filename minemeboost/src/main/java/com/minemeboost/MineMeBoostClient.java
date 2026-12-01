@@ -36,9 +36,11 @@ public class MineMeBoostClient implements ClientModInitializer {
         XrayBridge.install();
         com.minexray.MineXrayClient.init();
         XrayBridge.connect();
-        com.minemenu.ui.WhatsNewScreen.VERSION = "7.0.0";
-        com.minemenu.ui.WhatsNewScreen.LINES = java.util.List.of("minexray.whats_new.title", "", "minexray.whats_new.modpack", "", "minexray.whats_new.admin", "",
-                "minexray.whats_new.menu_servers", "", "minexray.whats_new.servers");
+        // 8.0: our own shader pack, copied to shaderpacks/ when Iris is there.
+        ShaderPackInstaller.install();
+        com.minemenu.ui.WhatsNewScreen.VERSION = "8.0.0";
+        com.minemenu.ui.WhatsNewScreen.LINES = java.util.List.of("minexray.whats_new.title", "", "minexray.whats_new.shader", "", "minexray.whats_new.modpack", "",
+                "minexray.whats_new.admin", "", "minexray.whats_new.menu_servers");
     }
 
     private static java.util.List<com.minemenu.ui.MenuEntry> boostEntries() {

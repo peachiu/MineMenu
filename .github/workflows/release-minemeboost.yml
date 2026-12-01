@@ -35,7 +35,10 @@ jobs:
           rm dist/*-sources.jar
           # 7.0: the modpack (Minecraft 1.21.1 + Fabric + MineMeBoostXray + FPS mods), next to the normal jar.
           version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
-          python3 ../modpack/make_mrpack.py "dist/MineMeBoostXray-$version.jar" "$version" "dist/MineMeBoostXray-$version-Modpack.mrpack"
+          # 8.0: our own shader pack (zipped by the build), on its own and inside the modpack.
+          shader=$(grep '^shader_pack=' gradle.properties | cut -d= -f2)
+          cp "build/generated/shaderpack/assets/minemeboost/shaderpacks/$shader.zip" dist/
+          python3 ../modpack/make_mrpack.py "dist/MineMeBoostXray-$version.jar" "$version" "dist/MineMeBoostXray-$version-Modpack.mrpack" "dist/$shader.zip"
           ls -l dist
 
       - name: Work out the release tag
@@ -44,6 +47,8 @@ jobs:
           version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "name=minemeboostxray-v$version" >> "$GITHUB_OUTPUT"
+          # Versions like 8.0.0-beta.1734.2 are published as pre-releases (and not marked "Latest").
+          if [[ "$version" == *-* ]]; then echo "pre=true" >> "$GITHUB_OUTPUT"; else echo "pre=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -55,5 +60,7 @@ jobs:
           files: |
             minemeboost/dist/*.jar
             minemeboost/dist/*.mrpack
+            minemeboost/dist/*.zip
           fail_on_unmatched_files: true
-          make_latest: true
+          prerelease: ${{ steps.tag.outputs.pre }}
+          make_latest: ${{ steps.tag.outputs.pre == 'true' && 'false' || 'true' }}

@@ -45,7 +45,22 @@ loom {
     }
 }
 
+// 8.0: mine-shader, zipped from ../shaderpack/mine-shader into the jar (assets/minemeboost/shaderpacks/). The mod copies it
+// to the shaderpacks folder when Iris is installed; the release workflow also puts it in the modpack and the release.
+def shaderOut = layout.buildDirectory.dir("generated/shaderpack")
+tasks.register('zipShaderPack', Zip) {
+    from('../shaderpack/mine-shader') { include 'shaders/**' }
+    archiveFileName = project.shader_pack + ".zip"
+    destinationDirectory = shaderOut.map { it.dir("assets/minemeboost/shaderpacks") }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
 processResources {
+    dependsOn 'zipShaderPack'
+    from(shaderOut)
+    inputs.property "shader_pack", project.shader_pack
+    filesMatching("assets/minemeboost/shaderpack.txt") { expand "shader_pack": project.shader_pack }
     // Assets (lang files, icons) and MineBoost's mixin config, without the two mods' own fabric.mod.json.
     from('../src/main/resources') { exclude 'fabric.mod.json' }
     from('../mineboost/src/main/resources') { exclude 'fabric.mod.json' }

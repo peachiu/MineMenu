@@ -22,6 +22,7 @@ public class ClientTestMod implements ClientModInitializer {
             case "xray" -> new XraySuite();
             case "xraym" -> new XrayMeasureSuite();
             case "fill" -> new FillSuite();
+            case "shader" -> new ShaderSuite();
             default -> new FullSuite();
         };
         harness.build();

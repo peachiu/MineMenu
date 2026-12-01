@@ -15,6 +15,8 @@ The exact versions are in `mods.lock.json`:
 
 **Shader packs** (light ones that still look good on weak PCs). They're in `shaderpacks/` and off until you pick one in **Options → Video Settings → Shader Packs**:
 
+- **mine-shader (new in 8.0, ours):** made for this pack. Its settings have 5 profiles (Potato, Low, Balanced, Normal, Ultra) and switches for shadows, motion blur, bloom, waving plants, water and colours. See [shaderpack/README.md](../shaderpack/README.md);
+
 - **MakeUp – Ultra Fast:** the best look for the least FPS;
 - **Complementary Reimagined:** the prettiest. On a weak PC, pick the "Potato" or "Low" profile in its settings;
 - **Sildur's Vibrant (Lite):** the light version of a classic;
@@ -36,4 +38,4 @@ The official Minecraft launcher can't import packs; for it, use the normal jar (
 ## For developers
 
 - `python3 resolve.py`: picks the newest stable version of each mod for 1.21.1 Fabric (and their required dependencies) and writes `mods.lock.json`. Test the result before committing.
-- `python3 make_mrpack.py <jar> <version> <out.mrpack>`: builds the pack; the release workflow runs it.
+- `python3 make_mrpack.py <jar> <version> <out.mrpack> [mine-shader zip]`: builds the pack; the release workflow runs it.
