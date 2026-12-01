@@ -69,7 +69,7 @@ void main() {
     vec3 worldNormal = mat3(gbufferModelViewInverse) * normal;
     if (wetness > 0.01 && worldNormal.y > 0.9) {
         float wet = wetness * skyLight * skyLight;
-        float puddle = smoothstep(0.48, 0.62, noise2(worldPosition.xz * 0.35) * 0.7 + noise2(worldPosition.xz * 1.3) * 0.3) * wet;
+        float puddle = smoothstep(0.48, 0.62, valueNoise(worldPosition.xz * 0.35) * 0.7 + valueNoise(worldPosition.xz * 1.3) * 0.3) * wet;
         rgb *= 1.0 - wet * 0.25 - puddle * 0.35;
 #ifdef WATER_REFLECTIONS
         // The reflections pass mirrors the world in the puddle.

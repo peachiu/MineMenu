@@ -28,7 +28,7 @@ float hash11(float p) {
     return fract(p);
 }
 
-float noise2(vec2 p) {
+float valueNoise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
@@ -43,7 +43,7 @@ float fbm(vec2 p) {
     float sum = 0.0;
     float amp = 0.5;
     for (int i = 0; i < 5; i++) {
-        sum += noise2(p) * amp;
+        sum += valueNoise(p) * amp;
         p = p * 2.03 + vec2(1.7, 9.2);
         amp *= 0.5;
     }

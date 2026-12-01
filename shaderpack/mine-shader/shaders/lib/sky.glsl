@@ -30,8 +30,8 @@ vec3 aurora(vec3 dir) {
     for (int i = 0; i < 6; i++) {
         float layer = float(i) / 6.0;
         vec2 p = dir.xz / (dir.y + 0.2) * (0.9 + layer * 0.25);
-        float warp = noise2(p * 0.7 + vec2(t, -t * 0.6)) * 2.5;
-        float band = noise2(vec2(p.x * 0.6 + warp, p.y * 0.12 + t * 0.5));
+        float warp = valueNoise(p * 0.7 + vec2(t, -t * 0.6)) * 2.5;
+        float band = valueNoise(vec2(p.x * 0.6 + warp, p.y * 0.12 + t * 0.5));
         float ribbon = pow(1.0 - abs(band * 2.0 - 1.0), 10.0);
         vec3 col = mix(vec3(0.15, 1.0, 0.45), vec3(0.6, 0.25, 1.0), layer);
         sum += col * ribbon * (1.0 - layer * 0.6);

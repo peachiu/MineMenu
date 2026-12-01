@@ -6,13 +6,13 @@ and on Potato there isn't even a shadow pass.
 
 ## Getting it
 
-- **With the jar:** if Iris is installed, MineMeBoostXray puts `mine-shader.beta.1734.3.zip` in your `shaderpacks`
+- **With the jar:** if Iris is installed, MineMeBoostXray puts `mine-shader.beta.1734.4.zip` in your `shaderpacks`
   folder by itself on startup. It doesn't switch shaders on for you. If you were using an older mine-shader, Iris
   is switched to the new one and your options come along.
 - **With the modpack:** it's already in `shaderpacks/`.
-- **On its own:** `mine-shader.beta.1734.3.zip` is on the Releases page. Put it in `.minecraft/shaderpacks`.
+- **On its own:** `mine-shader.beta.1734.4.zip` is on the Releases page. Put it in `.minecraft/shaderpacks`.
 
-Then: **Options → Video Settings → Shader Packs → mine-shader.beta.1734.3 → Shader Pack Settings**.
+Then: **Options → Video Settings → Shader Packs → mine-shader.beta.1734.4 → Shader Pack Settings**.
 
 ## The menu
 
@@ -54,6 +54,11 @@ profile as "Custom".
 
 The build (`minemeboost/build.gradle`, task `zipShaderPack`) zips it; the name comes from `shader_pack` in
 `minemeboost/gradle.properties`.
+
+Check that it compiles: `python3 shaderpack/tools/check_shaders.py` (needs `glslang-tools`). It compiles every
+program with a strict GLSL compiler, under each profile plus everything on and everything off. Graphics card drivers
+are stricter than Mesa, the software renderer the in-game test runs on: a pack can load there and still fail on a
+real PC. The release workflow runs this check before building.
 
 Test it in the game: `./gradlew runClientTests -Psuite=shader -PextraMods=<folder with Iris and Sodium> -PrunExtra=<run folder>`
 (in `minemeboost/`). It applies each profile (read from `shaders.properties`), checks that Iris really uses the pack,

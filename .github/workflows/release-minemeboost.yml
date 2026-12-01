@@ -27,6 +27,12 @@ jobs:
         with:
           build-root-directory: minemeboost
 
+      - name: Check that mine-shader compiles (strict GLSL compiler, every profile)
+        working-directory: .
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools
+          python3 shaderpack/tools/check_shaders.py
+
       - name: Build
         run: |
           ./gradlew build
