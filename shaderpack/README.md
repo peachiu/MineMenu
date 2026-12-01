@@ -6,17 +6,17 @@ and on Potato there isn't even a shadow pass.
 
 ## Getting it
 
-- **With the jar:** if Iris is installed, MineMeBoostXray puts `mine-shader.beta.1734.4.zip` in your `shaderpacks`
+- **With the jar:** if Iris is installed, MineMeBoostXray puts `mine-shader.beta.1734.6.zip` in your `shaderpacks`
   folder by itself on startup. It doesn't switch shaders on for you. If you were using an older mine-shader, Iris
-  is switched to the new one and your options come along.
+  is switched to the new one, your options come along, and the older mine-shader zips are removed.
 - **With the modpack:** it's already in `shaderpacks/`.
-- **On its own:** `mine-shader.beta.1734.4.zip` is on the Releases page. Put it in `.minecraft/shaderpacks`.
+- **On its own:** `mine-shader.beta.1734.6.zip` is on the Releases page. Put it in `.minecraft/shaderpacks`.
 
-Then: **Options → Video Settings → Shader Packs → mine-shader.beta.1734.4 → Shader Pack Settings**.
+Then: **Options → Video Settings → Shader Packs → mine-shader.beta.1734.6 → Shader Pack Settings**.
 
 ## Tuned for your PC
 
-MineBoost → Tools → **★ Tune mine-shader for this PC**, or "tune" in the Command Palette. In about 2 minutes it:
+Options → Video Settings → Shader Packs → **★ Tune mine-shader for this PC** (top left), or MineBoost → Tools, or "tune" in the Command Palette. In about 2 minutes it:
 
 1. measures your FPS without shaders, then each profile;
 2. keeps the best profile that holds the FPS target, with 15% to spare and a 1% low above 60% of the target;

@@ -214,7 +214,7 @@
   "minexray.settings.reset_confirm": "Click again to reset",
   "minexray.settings.safe_mode": "Safe Mode: if a mode hits an error, only that mode turns off.",
   "minexray.settings.files": "Files: config/minemeboost/minexray.json and xray-presets/",
-  "minexray.whats_new.title": "§bMineMeBoostXray 8.0.0 (beta)",
+  "minexray.whats_new.title": "§bMineMeBoostXray 8.0.0-beta.1734.6",
   "minexray.whats_new.xray": "§bNew tab, MineXray: §fClassic X-Ray (X), Ore ESP with whole veins, labels and tracers (G), Cave Finder, Fluid View and Lava Warning. Singleplayer only.",
   "minexray.whats_new.esp": "§eBlock ESP and Entity ESP: §fchests, spawners, vaults, portals, sculk... each with a colour; mobs by type.",
   "minexray.whats_new.tools": "§aTools: §fa block editor for every block (modded too), 9 presets that switch per dimension, a vein scanner (waypoint, show, teleport, mine), and a HUD.",
@@ -236,5 +236,6 @@
   "minexray.whats_new.menu_servers": "§aNew in 5.0: §fMineMenu on servers. On any server: minimap, zoom, full bright, light levels and waypoints. On servers where you're OP, God Mode, Fly, give items, spawn mobs, time and more work through commands.",
   "minexray.whats_new.admin": "§eNew in 6.0: §fServer Admin (MineMenu > Utility): players, unban, whitelist, game rules, difficulty, time, weather, world border and messages, without typing commands.",
   "minexray.whats_new.modpack": "§aNew in 7.0: §fa ready-made modpack (MineMeBoostXray + Sodium, Iris, Lithium and more) to import in the Modrinth App or Prism Launcher. It's on the Releases page next to the jar.",
-  "minexray.whats_new.shader": "§dNew in 8.0: §fmine-shader, our own shader pack (needs Iris): Options > Video Settings > Shader Packs > mine-shader, then Shader Pack Settings. Profiles Potato to Ultra; real water reflections, sun rays, animated clouds, northern lights, shooting stars, puddles, caustics, glowing ores, depth of field and more. MineBoost > Tools > Tune mine-shader for this PC finds the best settings for your PC."
+  "minexray.whats_new.shader": "§dNew in 8.0: §fmine-shader, our own shader pack (needs Iris): Options > Video Settings > Shader Packs > mine-shader, then Shader Pack Settings. Profiles Potato to Ultra; real water reflections, sun rays, animated clouds, northern lights, shooting stars, puddles, caustics, glowing ores, depth of field and more. MineBoost > Tools > Tune mine-shader for this PC finds the best settings for your PC.",
+  "minexray.whats_new.tune": "§d★ New: §fTune mine-shader for this PC. In Options > Video Settings > Shader Packs (top left) or MineBoost > Tools: it tests Potato to Ultra on your PC and saves the best settings with good, realistic FPS."
 }

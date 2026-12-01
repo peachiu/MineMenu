@@ -146,8 +146,31 @@ class ShaderSuite extends Harness {
             check("Iris was switched to " + PACK + " (it was set to an older mine-shader): " + iris("name"), PACK.equals(iris("name")));
             check("the older mine-shader's options came along", Files.isRegularFile(Path.of("shaderpacks", PACK + ".txt")));
             check("Iris uses the pack", Boolean.TRUE.equals(iris("inUse")));
+            check("the older mine-shader zip was removed from shaderpacks/", !Files.exists(Path.of("shaderpacks", "mine-shader.beta.1734.2.zip")));
             shot(c, "start.png");
+            try {
+                c.setScreen((net.minecraft.client.gui.screen.Screen) Class.forName("net.irisshaders.iris.gui.screen.ShaderPackScreen")
+                        .getConstructor(net.minecraft.client.gui.screen.Screen.class).newInstance((Object) null));
+            } catch (Exception e) {
+                check("Iris's Shader Packs screen opens (" + e + ")", false);
+            }
         });
+        step(20, c -> {
+            var button = net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(c.currentScreen).stream()
+                    .filter(b -> b.getMessage().getString().contains("mine-shader")).findFirst();
+            check("Iris's Shader Packs screen has the Tune button", button.isPresent());
+            shot(c, "iris_screen.png");
+            button.ifPresent(b -> ((net.minecraft.client.gui.widget.PressableWidget) b).onPress());
+        });
+        step(20, c -> {
+            check("the Tune button opens the tuner", c.currentScreen instanceof com.minemeboost.ShaderTuneScreen);
+            shot(c, "iris_tune.png");
+            c.setScreen(null);
+        });
+        if (System.getenv("SHADER_QUICK") != null) {
+            step(5, c -> check("done", true));
+            return;
+        }
         String debug = System.getenv("SHADER_DEBUG"); // other packs to look at, e.g. debug variants
         if (debug != null) {
             for (String pack : debug.split(",")) {

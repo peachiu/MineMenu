@@ -122,6 +122,20 @@ public final class ShaderTuner {
         return FabricLoader.getInstance().getGameDir().resolve("shaderpacks");
     }
 
+    /** At startup: the tuner's button in Iris's Shader Packs screen (where people look for shader settings). */
+    public static void init() {
+        net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (!screen.getClass().getName().equals("net.irisshaders.iris.gui.screen.ShaderPackScreen")) return;
+            Text why = unavailable(client);
+            int w = Math.min(170, width / 2 - client.textRenderer.getWidth(screen.getTitle()) / 2 - 12);
+            if (w < 90) return;
+            var button = net.minecraft.client.gui.widget.ButtonWidget.builder(Text.translatable("minemeboost.shader_tune.button").formatted(Formatting.LIGHT_PURPLE),
+                    b -> client.setScreen(new ShaderTuneScreen(screen))).dimensions(4, 4, w, 20)
+                    .tooltip(net.minecraft.client.gui.tooltip.Tooltip.of(why != null ? why : Text.translatable("minemeboost.shader_tune.start_tip"))).build();
+            net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(button);
+        });
+    }
+
     private static void install() {
         if (installed) return;
         installed = true;

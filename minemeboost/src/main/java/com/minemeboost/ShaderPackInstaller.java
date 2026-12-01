@@ -46,6 +46,7 @@ public final class ShaderPackInstaller implements PreLaunchEntrypoint {
                 }
             }
             switchFromOlder(game.resolve("config").resolve("iris.properties"), folder, name + ".zip");
+            removeOlder(folder, name + ".zip");
         } catch (Exception e) {
             // Never stop the game over this; the pack is also on the Releases page.
             org.slf4j.LoggerFactory.getLogger("minemeboost").warn("Couldn't put mine-shader in shaderpacks: {}", e.toString());
@@ -74,6 +75,20 @@ public final class ShaderPackInstaller implements PreLaunchEntrypoint {
         if (Files.isRegularFile(oldOptions) && !Files.exists(newOptions)) Files.copy(oldOptions, newOptions);
         Files.write(irisConfig, out, StandardCharsets.ISO_8859_1);
         org.slf4j.LoggerFactory.getLogger("minemeboost").info("Iris switched from {} to {}", old, pack);
+    }
+
+    /** Older mine-shader zips (ours, by name) are removed so the Shader Packs list only shows the current one.
+     *  Their options files (.txt) stay. */
+    private static void removeOlder(Path folder, String pack) throws Exception {
+        try (var files = Files.list(folder)) {
+            for (Path file : files.toList()) {
+                String fileName = file.getFileName().toString();
+                if (OLD_PACK.matcher(fileName).matches() && !fileName.equals(pack) && Files.isRegularFile(file)) {
+                    Files.delete(file);
+                    org.slf4j.LoggerFactory.getLogger("minemeboost").info("Removed the older {}", fileName);
+                }
+            }
+        }
     }
 
     private static String read(String resource) throws Exception {

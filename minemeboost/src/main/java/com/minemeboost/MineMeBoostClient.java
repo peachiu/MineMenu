@@ -40,9 +40,10 @@ public class MineMeBoostClient implements ClientModInitializer {
         com.mineboost.tools.BoostToolsScreen.extraLabel = net.minecraft.text.Text.translatable("minemeboost.shader_tune.button").formatted(net.minecraft.util.Formatting.LIGHT_PURPLE);
         com.mineboost.tools.BoostToolsScreen.extraTooltip = net.minecraft.text.Text.translatable("minemeboost.shader_tune.start_tip");
         com.mineboost.tools.BoostToolsScreen.extraScreen = ShaderTuneScreen::new;
-        com.minemenu.ui.WhatsNewScreen.VERSION = "8.0.0";
-        com.minemenu.ui.WhatsNewScreen.LINES = java.util.List.of("minexray.whats_new.title", "", "minexray.whats_new.shader", "", "minexray.whats_new.modpack", "",
-                "minexray.whats_new.admin", "", "minexray.whats_new.menu_servers");
+        ShaderTuner.init();
+        com.minemenu.ui.WhatsNewScreen.VERSION = "8.0.0-beta.1734.6";
+        com.minemenu.ui.WhatsNewScreen.LINES = java.util.List.of("minexray.whats_new.title", "", "minexray.whats_new.tune", "", "minexray.whats_new.shader", "",
+                "minexray.whats_new.modpack", "", "minexray.whats_new.admin");
     }
 
     private static java.util.List<com.minemenu.ui.MenuEntry> boostEntries() {
