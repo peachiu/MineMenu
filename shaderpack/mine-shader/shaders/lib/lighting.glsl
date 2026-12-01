@@ -1,14 +1,10 @@
-// Turns the vanilla light (lightmap) into mine-shader's: soft sun/moon shadows, warm sunlight, cool shade.
+// Turns the vanilla light (lightmap) into mine-shader's: soft sun/moon shadows, warm sunlight, cool shade,
+// warm flickering torch light.
+#include "/lib/common.glsl"
 uniform sampler2D lightmap;
 #ifdef SHADOWS
 uniform sampler2D shadowtex0;
 #endif
-uniform float sunAngle;
-uniform float rainStrength;
-
-float dayFactor() {
-    return clamp(sin(sunAngle * 6.2831853) * 3.0, 0.0, 1.0);
-}
 
 #ifdef SHADOWS
 float shadowTap(vec3 pos, vec2 offset) {
@@ -37,6 +33,11 @@ float sampleShadow(vec3 pos) {
 
 // lm: lightmap coordinates; NdotL: surface facing the sun/moon (-1..1); shadowPos: position in the shadow map.
 vec3 shade(vec2 lm, float NdotL, vec3 shadowPos) {
+#ifdef TORCH_FLICKER
+    float t = frameTimeCounter;
+    float flicker = sin(t * 7.3) * 0.5 + sin(t * 13.1 + 1.7) * 0.3 + sin(t * 23.7 + 0.4) * 0.2;
+    lm.x = clamp(lm.x * (1.0 - 0.045 * (flicker * 0.5 + 0.5)), 0.0, 1.0);
+#endif
     vec3 light = texture2D(lightmap, lm).rgb;
     float sky = clamp((lm.y - 0.03125) * 1.06667, 0.0, 1.0); // how much sky light reaches here
     float day = dayFactor();
@@ -50,5 +51,8 @@ vec3 shade(vec2 lm, float NdotL, vec3 shadowPos) {
     vec3 warm = vec3(1.0 + SUN_WARMTH * 0.25, 1.0 + SUN_WARMTH * 0.08, 1.0 - SUN_WARMTH * 0.15);
     vec3 cool = vec3(0.95, 0.98, 1.06);
     light *= mix(vec3(1.0), mix(cool, warm, lit), day * sky * (1.0 - rainStrength));
+    // Torch light warmer (where block light is stronger than daylight).
+    float torch = clamp(lm.x * 1.1 - sky * day, 0.0, 1.0);
+    light *= mix(vec3(1.0), vec3(1.14, 0.97, 0.78), torch * BLOCKLIGHT_WARMTH);
     return light;
 }

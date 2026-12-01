@@ -15,7 +15,7 @@ The exact versions are in `mods.lock.json`:
 
 **Shader packs** (light ones that still look good on weak PCs). They're in `shaderpacks/` and off until you pick one in **Options → Video Settings → Shader Packs**:
 
-- **mine-shader (new in 8.0, ours):** made for this pack. Its settings have 5 profiles (Potato, Low, Balanced, Normal, Ultra) and switches for shadows, motion blur, bloom, waving plants, water and colours. See [shaderpack/README.md](../shaderpack/README.md);
+- **mine-shader (new in 8.0, ours):** made for this pack. Its settings have 5 profiles (Potato, Low, Balanced, Normal, Ultra) and pages for lighting, sky (animated clouds, northern lights, sun rays), water (real reflections, caustics), world, camera and colours. See [shaderpack/README.md](../shaderpack/README.md);
 
 - **MakeUp – Ultra Fast:** the best look for the least FPS;
 - **Complementary Reimagined:** the prettiest. On a weak PC, pick the "Potato" or "Low" profile in its settings;

@@ -236,5 +236,5 @@
   "minexray.whats_new.menu_servers": "§aNew in 5.0: §fMineMenu on servers. On any server: minimap, zoom, full bright, light levels and waypoints. On servers where you're OP, God Mode, Fly, give items, spawn mobs, time and more work through commands.",
   "minexray.whats_new.admin": "§eNew in 6.0: §fServer Admin (MineMenu > Utility): players, unban, whitelist, game rules, difficulty, time, weather, world border and messages, without typing commands.",
   "minexray.whats_new.modpack": "§aNew in 7.0: §fa ready-made modpack (MineMeBoostXray + Sodium, Iris, Lithium and more) to import in the Modrinth App or Prism Launcher. It's on the Releases page next to the jar.",
-  "minexray.whats_new.shader": "§dNew in 8.0: §fmine-shader, our own shader pack (needs Iris). Options > Video Settings > Shader Packs > mine-shader.beta.1734.2, then Shader Pack Settings: pick Potato, Low, Balanced, Normal or Ultra, and switch shadows, motion blur, bloom, waving plants, water and colours on or off."
+  "minexray.whats_new.shader": "§dNew in 8.0: §fmine-shader, our own shader pack (needs Iris): Options > Video Settings > Shader Packs > mine-shader, then Shader Pack Settings. Profiles Potato to Ultra; real water reflections, sun rays, animated clouds, northern lights, shooting stars, puddles, caustics, glowing ores, depth of field and more."
 }

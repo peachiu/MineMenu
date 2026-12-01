@@ -12,6 +12,9 @@
   "icon": "assets/minemeboost/icon.png",
   "environment": "client",
   "entrypoints": {
+    "preLaunch": [
+      "com.minemeboost.ShaderPackInstaller"
+    ],
     "client": [
       "com.minemeboost.MineMeBoostClient"
     ],

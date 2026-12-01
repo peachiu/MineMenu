@@ -54,6 +54,8 @@ tasks.register('zipShaderPack', Zip) {
     destinationDirectory = shaderOut.map { it.dir("assets/minemeboost/shaderpacks") }
     preserveFileTimestamps = false
     reproducibleFileOrder = true
+    // Only the current pack in the jar (not the zip of an older version).
+    doFirst { delete(fileTree(destinationDirectory)) }
 }
 
 processResources {
