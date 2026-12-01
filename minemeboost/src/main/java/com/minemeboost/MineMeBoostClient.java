@@ -36,6 +36,10 @@ public class MineMeBoostClient implements ClientModInitializer {
         XrayBridge.install();
         com.minexray.MineXrayClient.init();
         XrayBridge.connect();
+        // 8.0: "Tune mine-shader for this PC" in MineBoost > Tools and the Command Palette.
+        com.mineboost.tools.BoostToolsScreen.extraLabel = net.minecraft.text.Text.translatable("minemeboost.shader_tune.button").formatted(net.minecraft.util.Formatting.LIGHT_PURPLE);
+        com.mineboost.tools.BoostToolsScreen.extraTooltip = net.minecraft.text.Text.translatable("minemeboost.shader_tune.start_tip");
+        com.mineboost.tools.BoostToolsScreen.extraScreen = ShaderTuneScreen::new;
         com.minemenu.ui.WhatsNewScreen.VERSION = "8.0.0";
         com.minemenu.ui.WhatsNewScreen.LINES = java.util.List.of("minexray.whats_new.title", "", "minexray.whats_new.shader", "", "minexray.whats_new.modpack", "",
                 "minexray.whats_new.admin", "", "minexray.whats_new.menu_servers");
@@ -59,6 +63,9 @@ public class MineMeBoostClient implements ClientModInitializer {
                     com.mineboost.BoostConfig.get().batterySaver = !com.mineboost.BoostConfig.get().batterySaver;
                     com.mineboost.BoostConfig.save();
                 }, true));
+        list.add(new com.minemenu.ui.MenuEntry("boost:shader_tune", com.mineboost.Tr.get("minemeboost.shader_tune.button", "Tune mine-shader for this PC"),
+                com.mineboost.Tr.get("minemeboost.shader_tune.start_tip", "Tests every profile on your PC and saves the best settings."), null,
+                com.minemenu.ui.MenuEntry.Kind.SCREEN, null, (client, parent) -> client.setScreen(new ShaderTuneScreen(parent)), true));
         list.add(new com.minemenu.ui.MenuEntry("boost:tools", com.mineboost.Tr.get("minemeboost.entry.tools", "MineBoost Tools..."),
                 com.mineboost.Tr.get("minemeboost.entry.tools.desc", "Lag Doctor, A/B test, memory, context rules, FPS profiles."), null,
                 com.minemenu.ui.MenuEntry.Kind.SCREEN, null, (client, parent) -> client.setScreen(new com.mineboost.tools.BoostToolsScreen(parent)), true));

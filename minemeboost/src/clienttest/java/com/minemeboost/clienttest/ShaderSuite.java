@@ -203,6 +203,49 @@ class ShaderSuite extends Harness {
             tp(0, 5, 10, 180, 22);
         });
 
+        // 8.0: the tuner. On this machine's software renderer even vanilla is ~20 FPS, so a 6 FPS target exercises
+        // every path: some profiles pass, some don't, then the next profile's effects are tried one by one.
+        int[] limitsBefore = new int[2];
+        step(20, c -> c.setScreen(new com.mineboost.tools.BoostToolsScreen(null)));
+        step(20, c -> { shot(c, "tools_screen.png"); c.setScreen(new com.minemeboost.ShaderTuneScreen(null)); });
+        step(20, c -> {
+            shot(c, "tune_screen.png");
+            check("Tuner: available (Iris, pack, world)", com.minemeboost.ShaderTuner.unavailable(c) == null);
+            c.setScreen(null);
+            limitsBefore[0] = c.options.getMaxFps().getValue();
+            limitsBefore[1] = c.options.getEnableVsync().getValue() ? 1 : 0;
+            com.minemeboost.ShaderTuner.start(c, 6);
+            check("Tuner: started", com.minemeboost.ShaderTuner.running());
+        });
+        for (int i = 0; i < 400; i++) {
+            step(40, c -> { if (!com.minemeboost.ShaderTuner.running()) skipWait(); });
+        }
+        step(40, c -> {
+            var r = com.minemeboost.ShaderTuner.lastResult();
+            check("Tuner: finished", !com.minemeboost.ShaderTuner.running() && r != null);
+            if (r != null) {
+                log.add(String.format("TUNE target %d, without shaders %.1f FPS", r.target(), r.baseline()));
+                for (var run : r.profiles()) log.add(String.format("TUNE profile %-9s %5.1f FPS 1%% %5.1f %s", run.label(), run.avg(), run.low(), run.pass() ? "pass" : "fail"));
+                for (var run : r.features()) log.add(String.format("TUNE effect  %-22s %5.1f FPS 1%% %5.1f %s", run.label(), run.avg(), run.low(), run.pass() ? "kept" : "left off"));
+                log.add(String.format("TUNE result %s + %s: %.1f FPS (1%% low %.1f)", r.base(), r.added(), r.finalAvg(), r.finalLow()));
+                check("Tuner: measured the game without shaders and all 5 profiles", r.baseline() > 0 && r.profiles().size() == 5);
+                check("Tuner: picked the best passing profile", r.profiles().stream().filter(x -> x.pass()).reduce((a, b) -> b).map(x -> x.label().equals(r.base())).orElse(true));
+                try {
+                    String opts = Files.readString(Path.of("shaderpacks", PACK + ".txt"));
+                    check("Tuner: saved its settings as mine-shader's options", opts.contains("SHADOWS=") && opts.contains("CLOUD_STYLE="));
+                } catch (Exception e) {
+                    check("Tuner: options file readable (" + e + ")", false);
+                }
+                check("Tuner: wrote config/minemeboost/shader-tune.md", Files.isRegularFile(Path.of("config", "minemeboost", "shader-tune.md")));
+            }
+            check("Tuner: Iris uses the pack afterwards", Boolean.TRUE.equals(iris("inUse")));
+            check("Tuner: shows its results", c.currentScreen instanceof com.minemeboost.ShaderTuneScreen);
+            shot(c, "tune_result.png");
+            check("Tuner: Max FPS and VSync put back", c.options.getMaxFps().getValue() == limitsBefore[0]
+                    && (c.options.getEnableVsync().getValue() ? 1 : 0) == limitsBefore[1]);
+        });
+        step(200, c -> { c.setScreen(null); shot(c, "tuned.png"); });
+
         step(5, c -> iris("enable", false));
         step(200, c -> { shot(c, "off.png"); startRec(); });
         step(200, c -> stopRec("no shaders"));

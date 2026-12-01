@@ -14,6 +14,17 @@ and on Potato there isn't even a shadow pass.
 
 Then: **Options → Video Settings → Shader Packs → mine-shader.beta.1734.4 → Shader Pack Settings**.
 
+## Tuned for your PC
+
+MineBoost → Tools → **★ Tune mine-shader for this PC**, or "tune" in the Command Palette. In about 2 minutes it:
+
+1. measures your FPS without shaders, then each profile;
+2. keeps the best profile that holds the FPS target, with 15% to spare and a 1% low above 60% of the target;
+3. tries the next profile's effects one by one and keeps those that fit;
+4. saves the result as mine-shader's Custom settings, with a report in `config/minemeboost/shader-tune.md`.
+
+The FPS target is automatic (about 45% of the FPS without shaders, 30-60) or one you pick.
+
 ## The menu
 
 At the top, **Profile**: Potato, Low, Balanced (the default), Normal, Ultra. Under it:

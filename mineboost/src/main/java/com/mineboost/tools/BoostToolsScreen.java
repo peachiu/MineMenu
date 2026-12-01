@@ -13,6 +13,10 @@ import net.minecraft.util.Formatting;
 
 /** MineBoost tools: Lag Doctor, A/B test, memory, context rules, FPS profiles, Battery Saver. */
 public class BoostToolsScreen extends Screen {
+    /** Extra full-width button at the top (MineMeBoostXray 8.0: "Tune mine-shader for this PC"); null = none. */
+    public static Text extraLabel;
+    public static Text extraTooltip;
+    public static java.util.function.Function<Screen, Screen> extraScreen;
     private final Screen parent;
 
     public BoostToolsScreen(Screen parent) {
@@ -26,6 +30,12 @@ public class BoostToolsScreen extends Screen {
         int left = this.width / 2 - w - 2;
         int right = this.width / 2 + 2;
         int y = 30;
+        if (extraLabel != null && extraScreen != null) {
+            ButtonWidget.Builder extra = ButtonWidget.builder(extraLabel, b -> this.client.setScreen(extraScreen.apply(this))).dimensions(left, y, w * 2 + 4, 20);
+            if (extraTooltip != null) extra.tooltip(Tooltip.of(extraTooltip));
+            addDrawableChild(extra.build());
+            y += 24;
+        }
         addDrawableChild(ButtonWidget.builder(Text.translatable("mineboost.text.lag_doctor_30_s").formatted(Formatting.AQUA), b -> {
             this.client.setScreen(null);
             LagDoctor.start(30);
