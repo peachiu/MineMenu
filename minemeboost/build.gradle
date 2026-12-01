@@ -148,12 +148,20 @@ tasks.register("runClientTests", net.fabricmc.loom.task.prod.ClientProductionRun
     jvmArgs.add("-Dminemeboost.clienttest.minutes=" + (project.findProperty("minutes") ?: "15"))
     runDir = clientTestRunDir
     useXVFB = (project.findProperty("xvfb") ?: "true") != "false"
+    outputs.upToDateWhen { false } // a test run always runs (inputs like -PrunExtra aren't tracked)
     doFirst {
         // A fresh world and the settings an unattended run needs; plus 3.3-era config files to test migration.
         delete fileTree(clientTestRunDir) { include "saves/**", "screenshots/**", "clienttest/**", "config/**" }
         copy {
             from "src/clienttest/run"
             into clientTestRunDir
+        }
+        // -PrunExtra=dir: more files for the game folder (e.g. shaderpacks/ and config/iris.properties).
+        if (project.hasProperty("runExtra")) {
+            copy {
+                from project.property("runExtra")
+                into clientTestRunDir
+            }
         }
     }
     finalizedBy "checkClientTests"

@@ -20,7 +20,7 @@ def main():
     files = []
     for mod in lock["mods"]:
         files.append({
-            "path": "mods/" + mod["file"],
+            "path": mod.get("folder", "mods") + "/" + mod["file"],
             "hashes": {"sha1": mod["sha1"], "sha512": mod["sha512"]},
             "env": {"client": "required", "server": "unsupported"},
             "downloads": [mod["url"]],
@@ -31,7 +31,7 @@ def main():
         "game": "minecraft",
         "versionId": version,
         "name": "MineMeBoostXray Modpack",
-        "summary": "MineMeBoostXray with Fabric, Sodium, Iris, Lithium and other FPS mods for Minecraft "
+        "summary": "MineMeBoostXray with Fabric, Sodium, Iris, Lithium, other FPS mods and 5 light shader packs for Minecraft "
                    + lock["minecraft"] + ".",
         "files": files,
         "dependencies": {"minecraft": lock["minecraft"], "fabric-loader": lock["fabric_loader"]},
@@ -39,7 +39,7 @@ def main():
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("modrinth.index.json", json.dumps(index, indent=2))
         z.write(jar, "overrides/mods/" + os.path.basename(jar))
-    print(f"{out}: Minecraft {lock['minecraft']}, Fabric Loader {lock['fabric_loader']}, {len(files)} mods + {os.path.basename(jar)}")
+    print(f"{out}: Minecraft {lock['minecraft']}, Fabric Loader {lock['fabric_loader']}, {len(files)} files + {os.path.basename(jar)}")
 
 
 if __name__ == "__main__":

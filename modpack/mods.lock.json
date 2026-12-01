@@ -157,6 +157,71 @@
       "sha1": "aa1b9a49f9f190dfe4825c502b150817dd2998c3",
       "sha512": "fc13d3a5c048dbaab86318edaf8b6c6b46ef9f1d367e8f063d19f5a9b0da66c5ae419d92c8c4608edc89a01eb44d91ffcf017fea73f39b222cbd85e82f70a233",
       "size": 232325
+    },
+    {
+      "slug": "makeup-ultra-fast-shaders",
+      "name": "MakeUp - Ultra Fast",
+      "version": "9.6b",
+      "folder": "shaderpacks",
+      "client": "required",
+      "server": "unsupported",
+      "file": "MakeUp-UltraFast-9.6b.zip",
+      "url": "https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip",
+      "sha1": "a9c8a6e6282baa102002a59a848430346ea81996",
+      "sha512": "a44b5d1fc74d62aae61b91c76ee84d2213547586b79119ab84926b78e30cafd01ed7ded3451f478fd1634f2e7026e839b828a4eb197ccf4408f599d23dc2dce4",
+      "size": 406863
+    },
+    {
+      "slug": "complementary-reimagined",
+      "name": "Complementary Shaders - Reimagined",
+      "version": "r5.10",
+      "folder": "shaderpacks",
+      "client": "required",
+      "server": "unsupported",
+      "file": "ComplementaryReimagined_r5.10.zip",
+      "url": "https://cdn.modrinth.com/data/HVnmMxH1/versions/RKfUB9VC/ComplementaryReimagined_r5.10.zip",
+      "sha1": "ce5f303920c12f858c6b4c27a521fe7a1ba70aea",
+      "sha512": "edced01fb330af215ac73b8d9d31011565089f971f87145b87f413f40ee2128b48970aed26f8e5e879899647ec847b3eefca64bfc013aabbcf25275a207f663d",
+      "size": 567387
+    },
+    {
+      "slug": "sildurs-vibrant-shaders",
+      "name": "Sildur's Vibrant Shaders",
+      "version": "2.02",
+      "folder": "shaderpacks",
+      "client": "required",
+      "server": "unsupported",
+      "file": "Sildur's Vibrant Shaders v2.02 Lite.zip",
+      "url": "https://cdn.modrinth.com/data/z8EjLYqN/versions/cianYi38/Sildur%27s%20Vibrant%20Shaders%20v2.02%20Lite.zip",
+      "sha1": "9d2a2be38fd3f1645887b45a8d94ae653b97a72e",
+      "sha512": "6b92c668fce8dcf933b129ad4967cfc32fb88c47961d64b8dfac49fb4e060d46db2322eabe1196bf88e9d3e45cbdd141d79c42f0d0837d48736c0638e5155331",
+      "size": 251380
+    },
+    {
+      "slug": "miniature-shader",
+      "name": "Miniature Shader",
+      "version": "2.19",
+      "folder": "shaderpacks",
+      "client": "required",
+      "server": "unsupported",
+      "file": "miniature-shader-2.19.zip",
+      "url": "https://cdn.modrinth.com/data/UaS8ROxa/versions/LWmZ94RG/miniature-shader-2.19.zip",
+      "sha1": "f66501ebcc5197f72ef19065eb0fa851707d7f9f",
+      "sha512": "bc2d9f3d135e8608f4735e5372b893e17cdc630b7536ec1e0b9a4d2734167d1a2102e60de60731d21d8a9741cec1a82530d03bf634b7e7cf9a0f107077c0e7fa",
+      "size": 43913
+    },
+    {
+      "slug": "drdestens-shaders",
+      "name": "DrDestens Minecraft Shaders",
+      "version": "2.1.5",
+      "folder": "shaderpacks",
+      "client": "required",
+      "server": "unsupported",
+      "file": "DrDestens MinecraftShaders v2.1.5.zip",
+      "url": "https://cdn.modrinth.com/data/4kHmJd4i/versions/tAWPqD40/DrDestens%20MinecraftShaders%20v2.1.5.zip",
+      "sha1": "361cc5a418ee2b1503fb4ca916553f7e15e81687",
+      "sha512": "2c3edabd70a2ea3bd074c1d0765df4f49dd14d56a647b35074b7ff3fca11b9a0bc7f27d6e45707672ccd75c953ba0c3a5f2fbd16a8bbff264f56df7a4f289eb6",
+      "size": 158735
     }
   ]
 }

@@ -105,6 +105,7 @@ tasks.register("runClientTests", net.fabricmc.loom.task.prod.ClientProductionRun
     jvmArgs.add("-Xmx2G")
     runDir = clientTestRunDir
     useXVFB = (project.findProperty("xvfb") ?: "true") != "false"
+    outputs.upToDateWhen { false } // a test run always runs
     doFirst {
         delete fileTree(clientTestRunDir) { include "saves/**", "screenshots/**", "clienttest/**", "config/**" }
         copy {

@@ -13,6 +13,16 @@ The exact versions are in `mods.lock.json`:
 - **Required by the others:** Fabric API, Text Placeholder API;
 - **And MineMeBoostXray itself.**
 
+**Shader packs** (light ones that still look good on weak PCs). They're in `shaderpacks/` and off until you pick one in **Options → Video Settings → Shader Packs**:
+
+- **MakeUp – Ultra Fast:** the best look for the least FPS;
+- **Complementary Reimagined:** the prettiest. On a weak PC, pick the "Potato" or "Low" profile in its settings;
+- **Sildur's Vibrant (Lite):** the light version of a classic;
+- **Miniature Shader:** extremely light, with shadows and reflections;
+- **DrDestens:** fast, without heavy shadows.
+
+On a weak PC, start with Miniature or MakeUp, and use MineBoost's FPS overlay to compare.
+
 With Sodium, MineXray's Classic X-Ray is off (use Ore ESP). With Iris, MineBoost's Render Scale and Impostors switch themselves off, since Iris has its own.
 
 ## Importing it
