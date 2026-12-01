@@ -1,0 +1,162 @@
+{
+  "minecraft": "1.21.1",
+  "fabric_loader": "0.20.1",
+  "mods": [
+    {
+      "slug": "fabric-api",
+      "name": "Fabric API",
+      "version": "0.116.18+1.21.1",
+      "client": "optional",
+      "server": "optional",
+      "file": "fabric-api-0.116.18+1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/5SwzqWUu/fabric-api-0.116.18%2B1.21.1.jar",
+      "sha1": "584d303f646287ee6be059ecb2fc451255be9ee9",
+      "sha512": "9f721c253ae2e9823cb548e8ec132c9928f80a65184e9b8dcfc489a8d632df20cbfea1e65ff8a4333bdb295c41fbe2228b43e4d41c7355d42ed4637a785840a1",
+      "size": 2453884
+    },
+    {
+      "slug": "sodium",
+      "name": "Sodium",
+      "version": "mc1.21.1-0.8.13-fabric",
+      "client": "required",
+      "server": "unsupported",
+      "file": "sodium-fabric-0.8.13+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/SMxNOGZ6/sodium-fabric-0.8.13%2Bmc1.21.1.jar",
+      "sha1": "003c114c85ca88ef3362e018deb6aca0c682d6a1",
+      "sha512": "8614a374593698069a80ac74de8cd9c28f3928d16819a0e0d6320b538e823f7e54e8be06d5ea5a9c268beb0e02073209d1f831a02dede851588b972367680853",
+      "size": 1574609
+    },
+    {
+      "slug": "iris",
+      "name": "Iris Shaders",
+      "version": "1.8.14-beta.1+1.21.1-fabric",
+      "client": "required",
+      "server": "unsupported",
+      "file": "iris-fabric-1.8.14-beta.1+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/bAo1Qhte/iris-fabric-1.8.14-beta.1%2Bmc1.21.1.jar",
+      "sha1": "6776c0340845887477bfa463acc736ce7fcb6de5",
+      "sha512": "a7fbb629793c52f0be8b049f787cb598879239b1ad8e1de62e103c8b9efff140e3232b93ef1f14e505d262897d8cf9505b1126396429ad4056bff969c8674e52",
+      "size": 2791343
+    },
+    {
+      "slug": "lithium",
+      "name": "Lithium",
+      "version": "mc1.21.1-0.15.4-fabric",
+      "client": "optional",
+      "server": "optional",
+      "file": "lithium-fabric-0.15.4+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/N08Z8wog/lithium-fabric-0.15.4%2Bmc1.21.1.jar",
+      "sha1": "7d82a004403b7780d4443d8e40361a55cfd0ae63",
+      "sha512": "182064b00e6315e2255b857eaab8eb759e6b042ebd4cc8b855ff0d93f875a5a7188fac49f878d7b29d4ef7e6b6341190ad7f6f6f39f4a6d2c62003468b08e4c6",
+      "size": 797454
+    },
+    {
+      "slug": "ferrite-core",
+      "name": "FerriteCore",
+      "version": "7.0.3-fabric",
+      "client": "optional",
+      "server": "optional",
+      "file": "ferritecore-7.0.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/sOzRw3CG/ferritecore-7.0.3-fabric.jar",
+      "sha1": "a8a6a34fcda177da2828cedef44e0e538cf78aad",
+      "sha512": "3ad31620fac4ff44327dc7dedbe162b2d978f3f246dc16255a6e400ce9592a0d326fe36a626f3c1bf30a11f813093cbb4dcc107af039cff724d0cdf648541fdf",
+      "size": 123450
+    },
+    {
+      "slug": "immediatelyfast",
+      "name": "ImmediatelyFast",
+      "version": "1.6.15+1.21.1-fabric",
+      "client": "required",
+      "server": "unsupported",
+      "file": "ImmediatelyFast-Fabric-1.6.15+1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/aLnBqxFW/ImmediatelyFast-Fabric-1.6.15%2B1.21.1.jar",
+      "sha1": "5067bdff1d5cc6d2dd89986f98bd8bd7ae62fb98",
+      "sha512": "d4ac2d574d80000cd59b0b362706a6f86778bfc717748dca854f05ee8d09ce158738488e58c6b8ee05d5e54017f05b6c66c3bcaa3fa357d38cbfd75893dda9f4",
+      "size": 342235
+    },
+    {
+      "slug": "entityculling",
+      "name": "Entity Culling",
+      "version": "1.12.2",
+      "client": "required",
+      "server": "unsupported",
+      "file": "entityculling-fabric-1.12.2-mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/sbniofKw/entityculling-fabric-1.12.2-mc1.21.1.jar",
+      "sha1": "720c5d1bc6cf06e0db8fdde8c8f95fa22c49e86b",
+      "sha512": "e88dea7a28acf99b4b7204a5858bf242449e2d614ccbc999a529cc3ba0b3e43c0d0774348ca92d3a1cbb528af8fa7b55f16410013966e02a9b56b82002a37179",
+      "size": 1533920
+    },
+    {
+      "slug": "modernfix",
+      "name": "ModernFix",
+      "version": "5.25.1+mc1.21.1",
+      "client": "optional",
+      "server": "optional",
+      "file": "modernfix-fabric-5.25.1+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/NnNX8LBn/modernfix-fabric-5.25.1%2Bmc1.21.1.jar",
+      "sha1": "4ab39e9c736e7204146792c545ec5b29fc0a3872",
+      "sha512": "dc67d6e023e1fcdeaf7837917c477cba212c611dfc2463c6ea021319c644087c79b477e0ea8194e113ddd7332fd5c6d82baa47c291eaac7f4a86252507b4e19f",
+      "size": 471258
+    },
+    {
+      "slug": "dynamic-fps",
+      "name": "Dynamic FPS",
+      "version": "3.11.4",
+      "client": "required",
+      "server": "unsupported",
+      "file": "dynamic-fps-3.11.4+minecraft-1.21.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/GBH14HiF/dynamic-fps-3.11.4%2Bminecraft-1.21.0-fabric.jar",
+      "sha1": "c0ee92c6d8a48e077aa9b02f3470619eab17d59c",
+      "sha512": "42c7043517889274f2932f257a78d0a67c22f2bebb1385ab4d0ba7936da2163e907d63f22bfeed5126342b568ddf4d7bc576ab6e76401a07d20a4978ba61bf20",
+      "size": 217532
+    },
+    {
+      "slug": "modmenu",
+      "name": "Mod Menu",
+      "version": "11.0.5",
+      "client": "required",
+      "server": "unsupported",
+      "file": "modmenu-11.0.5.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/6lgOkclV/modmenu-11.0.5.jar",
+      "sha1": "2321d890a25b5985eba576d7cd8fe9a9c136e33d",
+      "sha512": "92e8e96267ff18d320903090f2ad9b32408a218919f5a0d578e232ad774c89d49a34a8271806652be7d6283f24e98432bc4af7f95855e78b843f9100d68696c7",
+      "size": 975846
+    },
+    {
+      "slug": "sodium-extra",
+      "name": "Sodium Extra",
+      "version": "mc1.21.1-0.9.5+fabric",
+      "client": "required",
+      "server": "unsupported",
+      "file": "sodium-extra-fabric-0.9.5+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/PtjYWJkn/versions/CmiqMBZT/sodium-extra-fabric-0.9.5%2Bmc1.21.1.jar",
+      "sha1": "39df00f8a5baeeeff4bf0226997e958d89fe0c93",
+      "sha512": "2587475562472b7e5cdc8c2b4409de498815402156524242acbad9672a0c348288b9b3328ec82b9300593d1a02eb71022704742889e5b33b755f75709cf16827",
+      "size": 492939
+    },
+    {
+      "slug": "reeses-sodium-options",
+      "name": "Reese's Sodium Options",
+      "version": "mc1.21.1-2.2.6+fabric",
+      "client": "required",
+      "server": "unsupported",
+      "file": "reeses-sodium-options-fabric-2.2.6+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/Bh37bMuy/versions/Df8j8BZu/reeses-sodium-options-fabric-2.2.6%2Bmc1.21.1.jar",
+      "sha1": "708af22c4088fb759e590d0ed690c8781dfff9ad",
+      "sha512": "b038644e294a1118924a670a1cd0acecde7fbe85beefd80a880c88effc2bd04b4630b3868279a079731dabe26f8ba011c5a7b8f77b25fd6e5d507569e28e7945",
+      "size": 265087
+    },
+    {
+      "slug": "placeholder-api",
+      "name": "Text Placeholder API",
+      "version": "2.4.2+1.21",
+      "client": "optional",
+      "server": "optional",
+      "file": "placeholder-api-2.4.2+1.21.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/U5bhVym2/placeholder-api-2.4.2%2B1.21.jar",
+      "sha1": "aa1b9a49f9f190dfe4825c502b150817dd2998c3",
+      "sha512": "fc13d3a5c048dbaab86318edaf8b6c6b46ef9f1d367e8f063d19f5a9b0da66c5ae419d92c8c4608edc89a01eb44d91ffcf017fea73f39b222cbd85e82f70a233",
+      "size": 232325
+    }
+  ]
+}

@@ -33,6 +33,9 @@ jobs:
           mkdir dist
           cp build/libs/*.jar dist/
           rm dist/*-sources.jar
+          # 7.0: the modpack (Minecraft 1.21.1 + Fabric + MineMeBoostXray + FPS mods), next to the normal jar.
+          version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          python3 ../modpack/make_mrpack.py "dist/MineMeBoostXray-$version.jar" "$version" "dist/MineMeBoostXray-$version-Modpack.mrpack"
           ls -l dist
 
       - name: Work out the release tag
@@ -49,6 +52,8 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: MineMeBoostXray v${{ steps.tag.outputs.version }} (Minecraft 1.21.1)
           body_path: minemeboost/release-notes/v${{ steps.tag.outputs.version }}.md
-          files: minemeboost/dist/*.jar
+          files: |
+            minemeboost/dist/*.jar
+            minemeboost/dist/*.mrpack
           fail_on_unmatched_files: true
           make_latest: true
