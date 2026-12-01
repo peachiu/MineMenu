@@ -65,5 +65,11 @@
   "minemeboost.shader_tune.opt.LENS_FLARE": "lens flare",
   "minemeboost.shader_tune.opt.RAIN_PUDDLES": "poças",
   "minemeboost.shader_tune.opt.DEPTH_OF_FIELD": "profundidade de campo",
-  "minemeboost.shader_tune.opt.CHROMATIC_ABERRATION": "aberração cromática"
+  "minemeboost.shader_tune.opt.CHROMATIC_ABERRATION": "aberração cromática",
+  "minemeboost.shader_tune.opt.SHADOW_FILTER": "sombras melhores",
+  "minemeboost.shader_tune.opt.shadowMapResolution": "sombras melhores",
+  "minemeboost.shader_tune.opt.shadowDistance": "sombras melhores",
+  "minemeboost.shader_tune.opt.GOD_RAYS_SAMPLES": "qualidade dos raios de sol",
+  "minemeboost.shader_tune.opt.SSR_STEPS": "qualidade dos reflexos",
+  "minemeboost.shader_tune.opt.MOTION_BLUR_SAMPLES": "qualidade do motion blur"
 }

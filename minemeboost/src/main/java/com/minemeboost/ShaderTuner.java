@@ -308,15 +308,24 @@ public final class ShaderTuner {
             finish(client, avg, low);
             return;
         }
-        String[] group = featureQueue.get(featureIndex);
+        String label = changedKey(featureQueue.get(featureIndex));
         boolean ok = passes(avg, low);
-        featureRuns.add(new Run(group[0], avg, low, ok));
+        featureRuns.add(new Run(label, avg, low, ok));
         if (ok) {
             current = candidate;
-            added.add(group[0]);
+            added.add(label);
         }
         featureIndex++;
         nextFeatureOrFinish(client);
+    }
+
+    /** The first option of a group that the candidate changes: "GOD_RAYS" when sun rays get switched on,
+     *  "GOD_RAYS_SAMPLES" when they were on already and only get better. */
+    private static String changedKey(String[] group) {
+        for (String key : group) {
+            if (candidate.containsKey(key) && !candidate.get(key).equals(current.get(key))) return key;
+        }
+        return group[0];
     }
 
     private static void nextFeatureOrFinish(MinecraftClient client) {
@@ -372,6 +381,11 @@ public final class ShaderTuner {
         return new double[]{frameCount * 1e9 / total, slow * 1e9 / slowTotal};
     }
 
+    /** One profile's options (for tests). */
+    public static Map<String, String> readProfilesFor(Path zipPath, String profile) throws Exception {
+        return readProfiles(zipPath).get(profile);
+    }
+
     /** profile name -> options ("!X" = false, "X" = true, "X=v"), from the pack's shaders.properties. */
     static Map<String, Map<String, String>> readProfiles(Path zipPath) throws Exception {
         Map<String, Map<String, String>> out = new LinkedHashMap<>();
@@ -424,7 +438,7 @@ public final class ShaderTuner {
         if (stage == 0) what = Text.translatable("minemeboost.shader_tune.step.off").getString();
         else if (stage <= PROFILES.length) what = Text.translatable("minemeboost.shader_tune.step.profile", PROFILES[stage - 1]).getString();
         else if (finalCheck) what = Text.translatable("minemeboost.shader_tune.step.final").getString();
-        else what = Text.translatable("minemeboost.shader_tune.step.feature", optionName(featureQueue.get(featureIndex)[0]).getString()).getString();
+        else what = Text.translatable("minemeboost.shader_tune.step.feature", optionName(changedKey(featureQueue.get(featureIndex))).getString()).getString();
         int x = context.getScaledWindowWidth() / 2;
         context.drawCenteredTextWithShadow(client.textRenderer, Text.translatable("minemeboost.shader_tune.hud", what).formatted(Formatting.LIGHT_PURPLE), x, 40, 0xFFFFFF);
         String targetText = target > 0 ? Text.translatable("minemeboost.shader_tune.hud_target", target).getString() : Text.translatable("minemeboost.shader_tune.hud_auto").getString();

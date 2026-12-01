@@ -232,7 +232,13 @@ class ShaderSuite extends Harness {
                 check("Tuner: picked the best passing profile", r.profiles().stream().filter(x -> x.pass()).reduce((a, b) -> b).map(x -> x.label().equals(r.base())).orElse(true));
                 try {
                     String opts = Files.readString(Path.of("shaderpacks", PACK + ".txt"));
-                    check("Tuner: saved its settings as mine-shader's options", opts.contains("SHADOWS=") && opts.contains("CLOUD_STYLE="));
+                    // Iris rewrites the file without the values that equal the defaults (Balanced): check a setting
+                    // that differs from Balanced in the chosen profile.
+                    var chosen = com.minemeboost.ShaderTuner.readProfilesFor(Path.of("shaderpacks", PACK), r.base());
+                    var balanced = com.minemeboost.ShaderTuner.readProfilesFor(Path.of("shaderpacks", PACK), "BALANCED");
+                    String probe = chosen.entrySet().stream().filter(e -> !e.getValue().equals(balanced.get(e.getKey())))
+                            .map(e -> e.getKey() + "=" + e.getValue()).findFirst().orElse("");
+                    check("Tuner: saved its settings as mine-shader's options (" + probe + ")", probe.isEmpty() || opts.contains(probe));
                 } catch (Exception e) {
                     check("Tuner: options file readable (" + e + ")", false);
                 }
@@ -244,7 +250,8 @@ class ShaderSuite extends Harness {
             check("Tuner: Max FPS and VSync put back", c.options.getMaxFps().getValue() == limitsBefore[0]
                     && (c.options.getEnableVsync().getValue() ? 1 : 0) == limitsBefore[1]);
         });
-        step(200, c -> { c.setScreen(null); shot(c, "tuned.png"); });
+        step(200, c -> c.setScreen(null));
+        step(5, c -> shot(c, "tuned.png"));
 
         step(5, c -> iris("enable", false));
         step(200, c -> { shot(c, "off.png"); startRec(); });
