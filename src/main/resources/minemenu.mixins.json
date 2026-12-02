@@ -22,6 +22,7 @@
     "HandledScreenAccessor",
     "HandledScreenMixin",
     "HealthBarMixin",
+    "KeyboardMixin",
     "LavaFogMixin",
     "MinecraftClientAccessor",
     "MorphRenderMixin",

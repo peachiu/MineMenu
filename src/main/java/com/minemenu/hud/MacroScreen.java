@@ -104,7 +104,7 @@ public class MacroScreen extends Screen {
         if (waitingKeyFor >= 0) {
             List<CheatConfig.Macro> macros = CheatConfig.get().macros;
             if (waitingKeyFor < macros.size()) {
-                macros.get(waitingKeyFor).key = keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_BACKSPACE ? -1 : keyCode;
+                macros.get(waitingKeyFor).key = keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_BACKSPACE ? -1 : com.minemenu.core.Keys.encode(keyCode, scanCode);
                 CheatConfig.markDirty();
             }
             waitingKeyFor = -1;

@@ -225,6 +225,44 @@ abstract class WorldTests extends PlayerTests {
         step(5, c -> { for (char ch : "set night".toCharArray()) c.currentScreen.charTyped(ch, 0); });
         step(5, c -> { shot(c, "palette.png"); c.currentScreen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0); });
         step(10, c -> check("Command Palette: Enter ran the first match (Set Night)", srv(() -> sw().getTimeOfDay() % 24000 == 13000)));
+        // 8.0.0-beta.1735: a key per hack straight from the palette. "´" on a Portuguese keyboard is a dead key that
+        // the game may only know by its scancode (key code -1): that's what this simulates.
+        step(5, c -> { off(Feature.FLY); CheatConfig.get().keys.remove("feature:FLY"); c.setScreen(new CommandPalette(null)); });
+        step(5, c -> { for (char ch : "fly".toCharArray()) c.currentScreen.charTyped(ch, 0); });
+        step(5, c -> {
+            c.currentScreen.keyPressed(GLFW.GLFW_KEY_TAB, 0, 0);
+            shot(c, "palette_waiting_key.png");
+            c.currentScreen.keyPressed(GLFW.GLFW_KEY_UNKNOWN, 35, 0);
+            c.currentScreen.charTyped('\u00b4', 0);
+        });
+        step(5, c -> {
+            Integer key = CheatConfig.get().keys.get("feature:FLY");
+            check("Palette key button: Tab then ´ (scancode only) gives Fly that key (" + key + ")", key != null && key == -1035);
+            String search = c.currentScreen.children().stream().filter(w -> w instanceof net.minecraft.client.gui.widget.TextFieldWidget)
+                    .map(w -> ((net.minecraft.client.gui.widget.TextFieldWidget) w).getText()).findFirst().orElse("?");
+            check("Palette key button: the key didn't end up in the search box (" + search + ")", search.equals("fly"));
+            shot(c, "palette_key_set.png");
+            c.setScreen(null);
+        });
+        step(5, c -> { c.keyboard.onKey(c.getWindow().getHandle(), GLFW.GLFW_KEY_UNKNOWN, 35, GLFW.GLFW_PRESS, 0); c.keyboard.onKey(c.getWindow().getHandle(), GLFW.GLFW_KEY_UNKNOWN, 35, GLFW.GLFW_RELEASE, 0); });
+        step(5, c -> check("Key ´ while playing: Fly on", CheatState.isOn(Feature.FLY)));
+        step(5, c -> { c.keyboard.onKey(c.getWindow().getHandle(), GLFW.GLFW_KEY_UNKNOWN, 35, GLFW.GLFW_PRESS, 0); c.keyboard.onKey(c.getWindow().getHandle(), GLFW.GLFW_KEY_UNKNOWN, 35, GLFW.GLFW_RELEASE, 0); });
+        step(5, c -> check("Key ´ again: Fly off", !CheatState.isOn(Feature.FLY)));
+        // The key button with the mouse, and a normal key.
+        step(5, c -> { CheatConfig.get().keys.remove("feature:SPEED"); c.setScreen(new CommandPalette(null)); });
+        step(5, c -> { for (char ch : "speed".toCharArray()) c.currentScreen.charTyped(ch, 0); });
+        step(5, c -> {
+            int left = (c.currentScreen.width - 360) / 2;
+            c.currentScreen.mouseClicked(left + 360 - 20, 60, 0);
+            c.currentScreen.keyPressed(GLFW.GLFW_KEY_RIGHT_BRACKET, 0, 0);
+        });
+        step(5, c -> {
+            check("Palette key button: a click then ] gives the first row that key", CheatConfig.get().keys.containsValue(GLFW.GLFW_KEY_RIGHT_BRACKET));
+            CheatConfig.get().keys.values().removeIf(v -> v == GLFW.GLFW_KEY_RIGHT_BRACKET);
+            CheatConfig.get().keys.remove("feature:FLY");
+            off(Feature.FLY);
+            c.setScreen(null);
+        });
         step(5, c -> { action(ServerCheats.Action.DAY); c.setScreen(new MineMenuScreen()); });
         step(10, c -> shot(c, "menu_player.png"));
         for (String page : new String[]{"Build", "Fun", "Utility", "Items"}) {

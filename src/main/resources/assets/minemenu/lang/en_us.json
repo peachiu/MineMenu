@@ -859,5 +859,13 @@
   "minemenu.admin.message": "Message to everyone",
   "minemenu.admin.say": "Chat",
   "minemenu.admin.title_all": "Big title",
-  "minemenu.whats_new.admin": "§eNew in 6.0: §fServer Admin (MineMenu > Utility): players, unban, whitelist, game rules, difficulty, time, weather, world border and messages, without typing commands."
+  "minemenu.whats_new.admin": "§eNew in 6.0: §fServer Admin (MineMenu > Utility): players, unban, whitelist, game rules, difficulty, time, weather, world border and messages, without typing commands.",
+  "minemenu.palette.key": "key",
+  "minemenu.palette.key_hint": "Click a row's key button (or press Tab) to give it a key that switches it on and off",
+  "minemenu.palette.press_key": "Press a key for %s · Esc cancels · Backspace removes the key",
+  "minemenu.palette.key_set_hack": "%s now switches %s on and off",
+  "minemenu.palette.key_set": "%s now runs %s",
+  "minemenu.palette.key_removed": "%s has no key now",
+  "minemenu.palette.key_cancelled": "No change",
+  "minemenu.palette.key_unknown": "The game doesn't recognise that key; try another one"
 }

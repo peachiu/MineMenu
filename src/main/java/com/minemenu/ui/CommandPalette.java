@@ -4,6 +4,7 @@ import com.minemenu.core.CheatConfig;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.jetbrains.annotations.Nullable;
@@ -17,14 +18,23 @@ import java.util.Locale;
 /**
  * Command Palette (Ctrl+K): type a few letters, pick with the arrow keys or the mouse, Enter runs it.
  * Searches every hack, action, screen, FPS preset, waypoint and macro by name.
+ *
+ * <p>8.0.0-beta.1735: each row has a key button on the right. Click it (or press Tab on the selected row), then press
+ * a key: that key now switches the hack on and off while playing (Esc cancels, Backspace removes the key).
  */
 public class CommandPalette extends Screen {
-    private static final int WIDTH = 320;
+    private static final int WIDTH = 360;
+    private static final int KEY_W = 46;
     private static final int ROW = 13;
     private final @Nullable Screen parent;
     private TextFieldWidget field;
     private List<MenuEntry> results = List.of();
     private int selected;
+    /** The entry waiting for its key (null = none). */
+    private @Nullable MenuEntry waitingKey;
+    private Text status = Text.empty();
+    private long statusUntil;
+    private boolean swallowChar;
 
     public CommandPalette(@Nullable Screen parent) {
         super(Text.translatable("minemenu.text.command_palette"));
@@ -55,9 +65,45 @@ public class CommandPalette extends Screen {
         // Names that start with what you typed first, then favorites, then the rest.
         found.sort(Comparator.<MenuEntry>comparingInt(e -> e.name().toLowerCase(Locale.ROOT).startsWith(query) ? 0 : 1)
                 .thenComparingInt(e -> CheatConfig.get().isFavorite(e.id()) ? 0 : 1));
-        int maxRows = Math.max(3, (this.height - 70) / ROW);
+        int maxRows = Math.max(3, (this.height - 56 - 32) / ROW); // room for the key/status line and the description
         results = found.subList(0, Math.min(maxRows, found.size()));
         selected = Math.min(selected, Math.max(0, results.size() - 1));
+    }
+
+    private static boolean canHaveKey(MenuEntry entry) {
+        return entry.kind() != MenuEntry.Kind.MACRO; // macros have their own keys (Macros screen)
+    }
+
+    private void showStatus(Text text) {
+        status = text;
+        statusUntil = System.currentTimeMillis() + 6000;
+    }
+
+    private void bindKey(MenuEntry entry, int keyCode, int scanCode) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            showStatus(Text.translatable("minemenu.palette.key_cancelled").formatted(Formatting.GRAY));
+        } else if (keyCode == GLFW.GLFW_KEY_BACKSPACE || keyCode == GLFW.GLFW_KEY_DELETE) {
+            CheatConfig.get().keys.remove(entry.id());
+            CheatConfig.markDirty();
+            showStatus(Text.translatable("minemenu.palette.key_removed", entry.name()).formatted(Formatting.YELLOW));
+        } else {
+            int key = com.minemenu.core.Keys.encode(keyCode, scanCode);
+            if (key == -1) {
+                showStatus(Text.translatable("minemenu.palette.key_unknown").formatted(Formatting.RED));
+            } else {
+                CheatConfig.get().keys.put(entry.id(), key);
+                CheatConfig.markDirty();
+                List<String> conflicts = com.minemenu.core.Keys.conflicts(this.client, key, entry.id());
+                MutableText text = Text.translatable(entry.kind() == MenuEntry.Kind.HACK ? "minemenu.palette.key_set_hack" : "minemenu.palette.key_set",
+                        com.minemenu.core.Keys.name(key), entry.name()).formatted(Formatting.GREEN);
+                if (!conflicts.isEmpty()) {
+                    text.append(Text.literal("  ")).append(Text.translatable("minemenu.text.this_key_is_also_s", String.join(", ", conflicts)).formatted(Formatting.RED));
+                }
+                showStatus(text);
+            }
+        }
+        waitingKey = null;
+        swallowChar = true; // the key may also arrive as a typed letter: keep it out of the search box
     }
 
     private void runSelected() {
@@ -71,6 +117,15 @@ public class CommandPalette extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (waitingKey != null) {
+            bindKey(waitingKey, keyCode, scanCode);
+            return true;
+        }
+        swallowChar = false;
+        if (keyCode == GLFW.GLFW_KEY_TAB && selected >= 0 && selected < results.size() && canHaveKey(results.get(selected))) {
+            waitingKey = results.get(selected);
+            return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_DOWN) {
             selected = Math.min(results.size() - 1, selected + 1);
             return true;
@@ -87,11 +142,31 @@ public class CommandPalette extends Screen {
     }
 
     @Override
+    public boolean charTyped(char chr, int modifiers) {
+        if (waitingKey != null || swallowChar) {
+            swallowChar = false;
+            return true;
+        }
+        return super.charTyped(chr, modifiers);
+    }
+
+    @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int left = (this.width - WIDTH) / 2;
         int index = (int) ((mouseY - 56) / ROW);
         if (mouseX >= left && mouseX <= left + WIDTH && mouseY >= 56 && index >= 0 && index < results.size()) {
             selected = index;
+            MenuEntry entry = results.get(index);
+            if (mouseX >= left + WIDTH - KEY_W && canHaveKey(entry)) {
+                // The key button: right-click removes the key, left-click waits for one.
+                if (button == 1) {
+                    bindKey(entry, GLFW.GLFW_KEY_BACKSPACE, 0);
+                } else {
+                    waitingKey = waitingKey == entry ? null : entry;
+                }
+                return true;
+            }
+            waitingKey = null;
             runSelected();
             return true;
         }
@@ -125,9 +200,29 @@ public class CommandPalette extends Screen {
             context.drawTextWithShadow(this.textRenderer, name, left + 34, y, 0xFFFFFF);
             if (entry.category() != null) {
                 Text cat = Text.literal(entry.category().displayName()).formatted(entry.category().color());
-                context.drawTextWithShadow(this.textRenderer, cat, left + WIDTH - this.textRenderer.getWidth(cat), y, 0xFFFFFF);
+                context.drawTextWithShadow(this.textRenderer, cat, left + WIDTH - KEY_W - 6 - this.textRenderer.getWidth(cat), y, 0xFFFFFF);
+            }
+            if (canHaveKey(entry)) {
+                int kx = left + WIDTH - KEY_W;
+                boolean keyHover = mouseX >= kx && mouseX <= left + WIDTH && mouseY >= y - 2 && mouseY < y + ROW - 2;
+                boolean waiting = waitingKey == entry;
+                Integer key = CheatConfig.get().keys.get(entry.id());
+                context.fill(kx, y - 2, left + WIDTH, y + ROW - 3, waiting ? 0xC0FFAA00 : keyHover ? 0xA0505050 : 0x70303030);
+                String label = waiting ? "..." : key != null ? com.minemenu.core.Keys.name(key) : "+ " + com.minemenu.core.Tr.get("minemenu.palette.key", "key");
+                if (this.textRenderer.getWidth(label) > KEY_W - 4) label = this.textRenderer.trimToWidth(label, KEY_W - 8) + "…";
+                int color = waiting ? 0x000000 : key != null ? 0xFFFF55 : 0x888888;
+                context.drawText(this.textRenderer, label, kx + (KEY_W - this.textRenderer.getWidth(label)) / 2, y, color, !waiting);
             }
             y += ROW;
+        }
+        if (waitingKey != null) {
+            context.drawCenteredTextWithShadow(this.textRenderer, Text.translatable("minemenu.palette.press_key", waitingKey.name()).formatted(Formatting.GOLD),
+                    this.width / 2, this.height - 26, 0xFFFFFF);
+        } else if (System.currentTimeMillis() < statusUntil) {
+            context.drawCenteredTextWithShadow(this.textRenderer, status, this.width / 2, this.height - 26, 0xFFFFFF);
+        } else if (!results.isEmpty()) {
+            context.drawCenteredTextWithShadow(this.textRenderer, Text.translatable("minemenu.palette.key_hint").formatted(Formatting.DARK_GRAY),
+                    this.width / 2, this.height - 26, 0xFFFFFF);
         }
         if (results.isEmpty()) {
             context.drawCenteredTextWithShadow(this.textRenderer, Text.translatable("minemenu.text.nothing_found").formatted(Formatting.GRAY), this.width / 2, 60, 0xFFFFFF);

@@ -138,7 +138,7 @@ public class FeatureScreen extends Screen {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_BACKSPACE) {
                 CheatConfig.get().keys.remove(entry.id());
             } else {
-                CheatConfig.get().keys.put(entry.id(), keyCode);
+                CheatConfig.get().keys.put(entry.id(), Keys.encode(keyCode, scanCode));
             }
             CheatConfig.markDirty();
             clearAndInit();

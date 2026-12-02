@@ -859,5 +859,13 @@
   "minemenu.admin.message": "Mensagem para todos",
   "minemenu.admin.say": "Chat",
   "minemenu.admin.title_all": "Título grande",
-  "minemenu.whats_new.admin": "§eNovo na 6.0: §fAdmin do Servidor (MineMenu > Utilidades): jogadores, desbanir, whitelist, regras do jogo, dificuldade, tempo, meteorologia, borda do mundo e mensagens, sem escrever comandos."
+  "minemenu.whats_new.admin": "§eNovo na 6.0: §fAdmin do Servidor (MineMenu > Utilidades): jogadores, desbanir, whitelist, regras do jogo, dificuldade, tempo, meteorologia, borda do mundo e mensagens, sem escrever comandos.",
+  "minemenu.palette.key": "tecla",
+  "minemenu.palette.key_hint": "Clica no botão de tecla de uma linha (ou carrega em Tab) para lhe dar uma tecla que a liga e desliga",
+  "minemenu.palette.press_key": "Carrega numa tecla para %s · Esc cancela · Backspace tira a tecla",
+  "minemenu.palette.key_set_hack": "%s agora liga e desliga %s",
+  "minemenu.palette.key_set": "%s agora faz %s",
+  "minemenu.palette.key_removed": "%s já não tem tecla",
+  "minemenu.palette.key_cancelled": "Nada mudou",
+  "minemenu.palette.key_unknown": "O jogo não reconhece essa tecla; experimenta outra"
 }
