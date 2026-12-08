@@ -99,10 +99,21 @@ public void onOpen\(PlayerEntity player\) => public void onOpen(net.minecraft.en
 public void onClose\(PlayerEntity player\) => public void onClose(net.minecraft.entity.ContainerUser player)
 limbAnimator\.updateLimbs\(([^;]+)\); => limbAnimator.updateLimbs($1, 1.0f);
 false, Blocks\.STRUCTURE_VOID\) => false, java.util.List.of(Blocks.STRUCTURE_VOID))
-private record FadingConsumer\(VertexConsumer inner, float alpha\) implements VertexConsumer \{ => private record FadingConsumer(VertexConsumer inner, float alpha) implements VertexConsumer { @Override public VertexConsumer lineWidth(float width) { inner.lineWidth(width); return this; }
+private record FadingConsumer\(VertexConsumer inner, float alpha\) implements VertexConsumer \{ => private record FadingConsumer(VertexConsumer inner, float alpha) implements VertexConsumer { @Override public VertexConsumer lineWidth(float width) { inner.lineWidth(width); return this; } @Override public VertexConsumer color(int argb) { return color((argb >> 16) & 255, (argb >> 8) & 255, argb & 255, argb >>> 24); }
 import net\.minecraft\.util\.TypedActionResult; => import net.minecraft.util.ActionResult;
 return TypedActionResult\.success\([^;]*\); => return ActionResult.SUCCESS;
 return TypedActionResult\.pass\([^;]*\); => return ActionResult.PASS;
 \binventory\.offHand\b => com.minemenu.compat.InvCompat.offHand(inventory)
 # List rows: render(context, mouseX, mouseY, hovered, delta) since 1.21.9; position from the entry itself
 public void render\(DrawContext context, int index, int y, int x, int entryWidth, int entryHeight,\s*int mouseX, int mouseY, boolean hovered, float tickDelta\) \{ => public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float tickDelta) { int index = 0, x = getContentX(), y = getContentY(), entryWidth = getContentWidth(), entryHeight = getContentHeight();
+
+# Buttons: ButtonWidget is abstract since 1.21.9; ButtonWidget.Text draws the label
+extends ButtonWidget \{ => extends ButtonWidget.Text {
+return new ButtonWidget\( => return new ButtonWidget.Text(
+public void onPress\(\) \{ => public void onPress(net.minecraft.client.input.AbstractInput input) {
+client\.debugRenderer\.toggleShowChunkBorder\(\) => client.debugHudEntryList.toggleVisibility(net.minecraft.client.gui.hud.debug.DebugHudEntries.CHUNK_BORDERS)
+recipe\.get\(\)\.value\(\)\.getResult\(world\.getRegistryManager\(\)\)\.copy\(\) => recipe.get().value().craft(new net.minecraft.recipe.input.SingleStackRecipeInput(stack), world.getRegistryManager())
+blockEntity\.read\(data, ([^;]+)\); => blockEntity.read(net.minecraft.storage.NbtReadView.create(net.minecraft.util.ErrorReporter.EMPTY, $1, data));
+\.getEntry\(RegistryKey\.of\( => .getOptional(RegistryKey.of(
+\bregistry\.getEntry\(key\) => registry.getOptional(key)
+description\.drawCenterWithShadow\(context, ([^,]+), ([^)]+)\) => description.draw(net.minecraft.client.font.Alignment.CENTER, $1, $2, 9, context.getTextConsumer())
