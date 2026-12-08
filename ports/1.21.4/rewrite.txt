@@ -1,0 +1,15 @@
+# Regex rules applied after the 1.21.11, 1.21.10, 1.21.8 and 1.21.5 ones ("regex => replacement"), in order.
+
+# NBT getters with defaults / Optional are 1.21.5 (1.21.11 override of Inventories)
+\.getCompoundOrEmpty\( => .getCompound(
+\.getListOrEmpty\(("[^"]*" \+ slot)\) => .getList($1, net.minecraft.nbt.NbtElement.COMPOUND_TYPE)
+entry\.getInt\("Slot", -1\) => (entry.contains("Slot") ? entry.getInt("Slot") : -1)
+# Minimap pixels: NativeImage.setColorArgb (setColor is private on 1.21.2-1.21.4)
+\bimage\.setColor\( => image.setColorArgb(
+# Item tags: no "flowers" tag on 1.21.4
+ItemTags\.FLOWERS\b => ItemTags.SMALL_FLOWERS
+# Sheep wool undercoat is new in 1.21.5
+ \|\| feature instanceof SheepWoolUndercoatFeatureRenderer =>
+import net\.minecraft\.client\.render\.entity\.feature\.SheepWoolUndercoatFeatureRenderer; =>
+# Tests read pixels as ABGR; on 1.21.2-1.21.4 only the ARGB getter is public
+\bimage\.getColor\(([^,()]+), ([^()]+)\) => net.minecraft.util.math.ColorHelper.toAbgr(image.getColorArgb($1, $2))

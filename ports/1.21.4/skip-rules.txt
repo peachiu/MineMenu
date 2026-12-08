@@ -1,0 +1,24 @@
+# Rules of earlier links for 1.21.5+ changes that 1.21.4 doesn't have (copied exactly).
+\.prevYaw\b => .lastYaw
+\.prevPitch\b => .lastPitch
+\.prevHeadYaw\b => .lastHeadYaw
+\.prevBodyYaw\b => .lastBodyYaw
+\.prevX\b => .lastX
+\.prevY\b => .lastY
+\.prevZ\b => .lastZ
+\binventory\.main\b => inventory.getMainStacks()
+\binventory\.selectedSlot = ([^;]+); => inventory.setSelectedSlot($1);
+\binventory\.selectedSlot\b => inventory.getSelectedSlot()
+\binventory\.getMainHandStack\(\) => inventory.getSelectedStack()
+GameMode\.byName\( => GameMode.byId(
+client\.world\.addParticle\( => client.world.addParticleClient(
+\.getTickDelta\(true\) => .getTickProgress(true)
+new NativeImageBackedTexture\(SIZE, SIZE, true\) => new NativeImageBackedTexture("minemenu_minimap", SIZE, SIZE, true)
+import net\.minecraft\.component\.type\.UnbreakableComponent; => // (UnbreakableComponent: UNBREAKABLE is a Unit since 1.21.5)
+\.build\(\)\.withShowInTooltip\(!hide\) => .build()
+new UnbreakableComponent\(!hide\) => net.minecraft.util.Unit.INSTANCE
+stack\.set\(DataComponentTypes\.HIDE_ADDITIONAL_TOOLTIP, Unit\.INSTANCE\); => stack.set(DataComponentTypes.TOOLTIP_DISPLAY, net.minecraft.component.type.TooltipDisplayComponent.DEFAULT.with(DataComponentTypes.ENCHANTMENTS, true).with(DataComponentTypes.ATTRIBUTE_MODIFIERS, true).with(DataComponentTypes.UNBREAKABLE, true).with(DataComponentTypes.POTION_CONTENTS, true));
+getInventory\(\)\.selectedSlot = ([^;]+); => getInventory().setSelectedSlot($1);
+(net\.minecraft\.client\.util\.)?ScreenshotRecorder\.takeScreenshot\(c\.getFramebuffer\(\)\) => com.minemeboost.clienttest.Frames.latest(c)
+\bimage\.getColor\( => com.minemeboost.clienttest.Frames.abgr(image, 
+void startWatchdog\(\) \{ => void startWatchdog() { com.minemeboost.clienttest.Frames.start();
