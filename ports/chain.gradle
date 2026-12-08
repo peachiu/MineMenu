@@ -79,3 +79,12 @@ chainSources.each { String name, List<String> shared ->
         }
     }
 }
+
+// -PmodJars=dir (in-game tests of jars built before, e.g. the 1.21.3 jar on -Pminecraft_version=1.21.2): nothing is
+// compiled for the other version, the tests run the given jars.
+if (project.hasProperty('modJars')) {
+    afterEvaluate {
+        sourceSets.each { it.java.srcDirs = [] }
+        chainSources.keySet().each { tasks.named(it) { enabled = false } }
+    }
+}

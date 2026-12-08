@@ -1,0 +1,4 @@
+# Rules of earlier links for 1.21.4+ changes that 1.21.3 doesn't have (copied exactly).
+\bsetScrollAmount\( => setScrollY(
+\.getScrollAmount\(\) => .getScrollY()
+structure\.createStructureStart\(world\.getRegistryManager\(\), => structure.createStructureStart(entry, world.getRegistryKey(), world.getRegistryManager(), 
