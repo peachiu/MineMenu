@@ -117,3 +117,8 @@ blockEntity\.read\(data, ([^;]+)\); => blockEntity.read(net.minecraft.storage.Nb
 \.getEntry\(RegistryKey\.of\( => .getOptional(RegistryKey.of(
 \bregistry\.getEntry\(key\) => registry.getOptional(key)
 description\.drawCenterWithShadow\(context, ([^,]+), ([^)]+)\) => description.draw(net.minecraft.client.font.Alignment.CENTER, $1, $2, 9, context.getTextConsumer())
+
+# MineXray drawing: vanilla gizmos sent every client tick (1.21.11), see overrides/java/com/minexray/render
+        WorldRenderEvents\.LAST\.register\(context -> \{\s*if \(allowed\) \{\s*guard\("MineXray drawing", \(\) -> \{\s*EspRenderer\.render\(context\);\s*OverlayRenderer\.render\(context\);\s*com\.minexray\.render\.LabelRenderer\.capture\(context\);\s*\}\);\s*\}\s*\}\); => ClientTickEvents.END_CLIENT_TICK.register(client -> { if (allowed) { guard("MineXray drawing", () -> { EspRenderer.render(client); OverlayRenderer.render(client); com.minexray.render.LabelRenderer.tick(client); }); } });
+import net\.fabricmc\.fabric\.api\.client\.rendering\.v1\.WorldRenderEvents; => import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net\.fabricmc\.fabric\.api\.client\.rendering\.v1\.WorldRenderContext; => import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
