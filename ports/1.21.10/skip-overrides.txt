@@ -1,0 +1,2 @@
+# 1.21.11 overrides 1.21.10 doesn't use: the shared file (with the rules) is used instead.
+com/minemenu/compat/Rules.java

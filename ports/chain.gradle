@@ -1,0 +1,81 @@
+// Source merge for an in-between Minecraft version (applied by ports/<version>/build.gradle).
+//
+// A port is the shared code plus a chain of changes: base_chain in gradle.properties names the ports it builds on,
+// oldest change first (e.g. 1.21.9: "1.21.11,1.21.10"), and the port itself is the last link. Each link has:
+//   rewrite.txt          "regex => replacement" rules on whole Java files ("regex =>" deletes what it matches)
+//   overrides/java|resources|clienttest   files that replace or add to what came before
+//   overrides/removed.txt                 paths left out
+//   skip-rules.txt       rules of earlier links (copied exactly) that this version doesn't want
+//   skip-overrides.txt   overrides of earlier links this version doesn't want (the file before them is used again)
+// A file gets the rules of every link after the one it comes from: a shared file all of them, a file from the
+// 1.21.11 overrides only those of the links after 1.21.11, a file from this port's overrides none.
+
+def chainRoot = file('../..')
+def chainNames = (project.findProperty('base_chain') ?: '').toString().split(',').collect { it.trim() }.findAll { it }
+def chainDirs = chainNames.collect { file('../' + it) } + [projectDir]
+
+def readList = { File f -> f.exists() ? f.readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') } : [] }
+def ruleLines = { File dir -> readList(new File(dir, 'rewrite.txt')).findAll { it.contains(' => ') || it.endsWith(' =>') } }
+def compile = { String line -> def parts = line.endsWith(' =>') ? [line[0..-4], ''] : line.split(' => ', 2); [java.util.regex.Pattern.compile(parts[0]), parts[1]] }
+
+// Rules per link, without the ones a later link skips.
+def linkRules = chainDirs.withIndex().collect { File dir, int i ->
+    def skipped = (i + 1 < chainDirs.size()) ? chainDirs[(i + 1)..-1].collectMany { readList(new File(it, 'skip-rules.txt')) } as Set : [] as Set
+    ruleLines(dir).findAll { !skipped.contains(it) }.collect(compile)
+}
+
+def chainSources = [
+        mergeJava: ['src/main/java', 'mineboost/src/main/java', 'minexray/src/main/java', 'minemeboost/src/main/java'],
+        mergeResources: ['src/main/resources', 'mineboost/src/main/resources', 'minexray/src/main/resources', 'minemeboost/src/main/resources'],
+        mergeClienttest: ['minemeboost/src/clienttest/java'],
+]
+def overrideDir = [mergeJava: 'java', mergeResources: 'resources', mergeClienttest: 'clienttest']
+
+chainSources.each { String name, List<String> shared ->
+    tasks.register(name) {
+        def out = layout.buildDirectory.dir("merged/" + name).get().asFile
+        shared.each { inputs.dir(new File(chainRoot, it)).optional() }
+        chainDirs.each { dir ->
+            inputs.files(fileTree(new File(dir, 'overrides')), new File(dir, 'rewrite.txt'), new File(dir, 'skip-rules.txt'), new File(dir, 'skip-overrides.txt'))
+        }
+        outputs.dir(out)
+        doLast {
+            project.delete(out)
+            def removed = chainDirs.collectMany { readList(new File(it, 'overrides/removed.txt')) } as Set
+            // path -> [file, index of the link it comes from (-1: shared)]
+            def files = new LinkedHashMap<String, List>()
+            shared.each { s ->
+                def dir = new File(chainRoot, s)
+                if (!dir.exists()) return
+                dir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+                    def rel = dir.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+                    if (!files.containsKey(rel)) files[rel] = [f, -1] // the first module wins, as in the base build
+                }
+            }
+            chainDirs.eachWithIndex { File link, int i ->
+                def dir = new File(link, 'overrides/' + overrideDir[name])
+                def skippedLater = (i + 1 < chainDirs.size()) ? chainDirs[(i + 1)..-1].collectMany { readList(new File(it, 'skip-overrides.txt')) } as Set : [] as Set
+                if (!dir.exists()) return
+                dir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+                    if (f.name == '.keep') return
+                    def rel = dir.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+                    if (!skippedLater.contains(rel)) files[rel] = [f, i]
+                }
+            }
+            files.each { String rel, List entry ->
+                if (removed.contains(rel)) return
+                File src = entry[0]
+                int from = entry[1]
+                def dest = new File(out, rel)
+                dest.parentFile.mkdirs()
+                if (rel.endsWith('.java') && from + 1 < chainDirs.size()) {
+                    def text = src.getText('UTF-8')
+                    ((from + 1)..<chainDirs.size()).each { li -> linkRules[li].each { rule -> text = rule[0].matcher(text).replaceAll(rule[1]) } }
+                    dest.setText(text, 'UTF-8')
+                } else {
+                    java.nio.file.Files.copy(src.toPath(), dest.toPath())
+                }
+            }
+        }
+    }
+}

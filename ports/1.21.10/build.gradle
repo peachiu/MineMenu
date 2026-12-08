@@ -14,44 +14,8 @@ group = project.maven_group
 base { archivesName = project.archives_base_name }
 
 def root = file('../..')
-def basePort = file('../' + project.base_port)
-
-// 1) The base version's code (shared code + its rewrite.txt and overrides), made by its own build.
-def java21Home = (project.findProperty('java21Home') ?: System.getenv('JAVA_HOME_21_X64') ?: '/usr/lib/jvm/java-21-openjdk-amd64').toString()
-tasks.register('baseSources', Exec) {
-    workingDir basePort
-    commandLine './gradlew', '-q', 'mergeJava', 'mergeResources', 'mergeClienttest'
-    environment 'JAVA_HOME', java21Home
-    inputs.files(fileTree(new File(root, 'src')), fileTree(new File(root, 'mineboost/src')), fileTree(new File(root, 'minexray/src')),
-            fileTree(new File(root, 'minemeboost/src')), fileTree(new File(basePort, 'overrides')), new File(basePort, 'rewrite.txt'))
-    outputs.dirs(new File(basePort, 'build/merged'))
-}
-
-// 2) This version's changes on top: rewrite.txt (regex rules on whole files), overrides/ (replaced or new files),
-// overrides/removed.txt (left out). A rule ending in " =>" deletes what it matches.
-def overridden = { File dir -> dir.exists() ? fileTree(dir) { exclude '.keep' }.files.collect { dir.toPath().relativize(it.toPath()).toString().replace('\\', '/') } as Set : [] as Set }
-def removed = file('overrides/removed.txt').exists() ? file('overrides/removed.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') } as Set : [] as Set
-WholeFileRewrite.rules = file('rewrite.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') && (it.contains(' => ') || it.endsWith(' =>')) }
-        .collect { def parts = it.endsWith(' =>') ? [it[0..-4], ''] : it.split(' => ', 2); [java.util.regex.Pattern.compile(parts[0]), parts[1]] }
-
-def mergeSources = { String name, File overrides ->
-    tasks.register(name, Sync) {
-        dependsOn 'baseSources'
-        def skip = overridden(overrides) + removed
-        inputs.file(file('rewrite.txt'))
-        from(new File(basePort, 'build/merged/' + name)) {
-            exclude { e -> skip.contains(e.relativePath.pathString) }
-            filesMatching('**/*.java') { filter(WholeFileRewrite) }
-        }
-        from(overrides) { exclude '.keep' }
-        into layout.buildDirectory.dir("merged/" + name)
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-        inputs.file(file('overrides/removed.txt')).optional()
-    }
-}
-mergeSources('mergeJava', file('overrides/java'))
-mergeSources('mergeResources', file('overrides/resources'))
-mergeSources('mergeClienttest', file('overrides/clienttest'))
+// The shared code with the changes of base_chain and this folder on top (see ../chain.gradle).
+apply from: '../chain.gradle'
 
 repositories {
 }
@@ -127,17 +91,6 @@ java {
     targetCompatibility = JavaVersion.VERSION_21
 }
 
-class WholeFileRewrite extends FilterReader {
-    static List rules = []
-
-    WholeFileRewrite(Reader input) {
-        super(new StringReader(rewriteAll(input.text)))
-    }
-
-    static String rewriteAll(String text) {
-        rules.inject(text) { String acc, rule -> rule[0].matcher(acc).replaceAll(rule[1]) }
-    }
-}
 
 // In-game tests (same suites as minemeboost/, from minemeboost/src/clienttest with rewrite.txt and overrides/clienttest):
 //   ./gradlew runClientTests -Psuite=quick|full|xray|... [-PextraMods=dir] [-PrunExtra=dir]

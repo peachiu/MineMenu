@@ -1,1 +1,12 @@
 # Regex rules applied to the 1.21.11 code ("regex => replacement"), in order.
+
+# Gizmos are new in 1.21.11: a stand-in (overrides/java/com/minemenu/compat/Gizmos.java)
+import net\.minecraft\.world\.debug\.gizmo\.(GizmoDrawing|TextGizmo); => import com.minemenu.compat.Gizmos.$1;
+import net\.minecraft\.client\.render\.DrawStyle; => import com.minemenu.compat.Gizmos.DrawStyle;
+
+# Block layers: RenderLayers (BlockRenderLayers since 1.21.11)
+\bBlockRenderLayers\b => RenderLayers
+# Multi-line text
+description\.drawCenterWithShadow\(context, ([^,]+), ([^)]+)\) => description.draw(context, net.minecraft.client.font.MultilineText.Alignment.CENTER, $1, $2, 9, true, 0xFFFFFFFF)
+# Fog: applyFog has a boolean (thick fog) after the view distance in 1.21.10
+applyFog\(Lnet/minecraft/client/render/Camera;ILnet/minecraft/client/render/RenderTickCounter; => applyFog(Lnet/minecraft/client/render/Camera;IZLnet/minecraft/client/render/RenderTickCounter;

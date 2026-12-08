@@ -1,0 +1,9 @@
+# 1.21.11 rules that don't apply to 1.21.10 (copied exactly from ../1.21.11/rewrite.txt).
+\.getGraphicsMode\(\) => .getPreset()
+\.withLevel\(4\) => .withPermissions(net.minecraft.command.permission.LeveledPermissionPredicate.OWNERS)
+\.hasPermissionLevel\(2\) => .getPermissions().hasPermission(new net.minecraft.command.permission.Permission.Level(net.minecraft.command.permission.PermissionLevel.GAMEMASTERS))
+private record FadingConsumer\(VertexConsumer inner, float alpha\) implements VertexConsumer \{ => private record FadingConsumer(VertexConsumer inner, float alpha) implements VertexConsumer { @Override public VertexConsumer lineWidth(float width) { inner.lineWidth(width); return this; } @Override public VertexConsumer color(int argb) { return color((argb >> 16) & 255, (argb >> 8) & 255, argb & 255, argb >>> 24); }
+extends ButtonWidget \{ => extends ButtonWidget.Text {
+return new ButtonWidget\( => return new ButtonWidget.Text(
+description\.drawCenterWithShadow\(context, ([^,]+), ([^)]+)\) => description.draw(net.minecraft.client.font.Alignment.CENTER, $1, $2, 9, context.getTextConsumer())
+import net\.minecraft\.world\.GameRules; => import net.minecraft.world.rule.GameRules;
