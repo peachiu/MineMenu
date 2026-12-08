@@ -161,7 +161,7 @@ tasks.register("clienttestJar", Jar) {
 
 tasks.register("runClientTests", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
     if (project.hasProperty("modJars")) {
-        mods.from(fileTree(project.property("modJars")) { include "*.jar" })
+        mods.setFrom(fileTree(project.property("modJars")) { include "*.jar" }) // setFrom: Loom adds this project's jar by default
     } else {
         dependsOn jar, tasks.clienttestJar
         mods.from(jar.archiveFile)

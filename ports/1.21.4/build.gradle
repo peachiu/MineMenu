@@ -124,7 +124,7 @@ tasks.register("remapClienttestJar", net.fabricmc.loom.task.RemapJarTask) {
 tasks.register("runClientTests", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
     // -PmodJars=dir: run jars built before (e.g. the 1.21.10 jars on -Pminecraft_version=1.21.9) instead of building them.
     if (project.hasProperty("modJars")) {
-        mods.from(fileTree(project.property("modJars")) { include "*.jar" })
+        mods.setFrom(fileTree(project.property("modJars")) { include "*.jar" }) // setFrom: Loom adds this project's jar by default
     } else {
         dependsOn remapJar, tasks.remapClienttestJar
         mods.from(remapJar.archiveFile)
