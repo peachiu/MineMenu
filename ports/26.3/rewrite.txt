@@ -1,0 +1,1 @@
+# regex => replacement, applied to the Mojang-named 1.21.11 code (see ../1.21.11/rewrite.txt for the format)

@@ -203,3 +203,23 @@ tasks.register("checkClientTests") {
         }
     }
 }
+
+// Minecraft 26.x has no Yarn names (the game isn't obfuscated any more): ports/26.x start from this version's code
+// converted to Mojang's names. ./gradlew mojmapSources -> build/mojmap (main code and the in-game tests together,
+// so references between them resolve).
+tasks.register('preMojmap', Sync) {
+    dependsOn 'mergeJava', 'mergeClienttest'
+    from layout.buildDirectory.dir("merged/mergeJava")
+    from layout.buildDirectory.dir("merged/mergeClienttest")
+    from new File(root, 'minemeboost/src/modmenuStub/java')
+    into layout.buildDirectory.dir("premojmap")
+}
+tasks.named('migrateMappings') {
+    dependsOn 'preMojmap'
+    inputDir = layout.buildDirectory.dir("premojmap")
+    outputDir = layout.buildDirectory.dir("mojmap")
+    mappings = "net.minecraft:mappings:" + project.minecraft_version
+}
+tasks.register('mojmapSources') {
+    dependsOn 'migrateMappings'
+}
