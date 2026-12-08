@@ -1,1 +1,21 @@
 # Regex rules applied after the 1.21.11 and 1.21.10 ones ("regex => replacement"), in order.
+
+# 1.21.2 changes that the skipped 1.21.11 rules also did, with this version's getWorld() (getEntityWorld is 1.21.9)
+\b(enemy|attacker|target)\.damage\( => $1.damage((net.minecraft.server.world.ServerWorld) $1.getWorld(), 
+\b(target|killer)\.kill\(\) => $1.kill((net.minecraft.server.world.ServerWorld) $1.getWorld())
+ItemStack left = player\.eatFood\(player\.getWorld\(\), stack, food\); => ItemStack left = stack.finishUsing(player.getWorld(), player);
+# Server player's world: getWorld() (getServerWorld until 1.21.5, getEntityWorld since 1.21.9)
+\.getServerWorld\(\) => .getWorld()
+# 1.21.11 overrides use the 1.21.9 names
+\.getEntityWorld\(\) => .getWorld()
+\.getEntityPos\(\) => .getPos()
+# Gizmo stand-in (from 1.21.10): Fabric API's older world render events on 1.21.8
+import net\.fabricmc\.fabric\.api\.client\.rendering\.v1\.world\.WorldRenderEvents; => import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+WorldRenderEvents\.END_MAIN\.register\(context -> Guard\.run\("gizmos", \(\) -> draw\(context\.matrices\(\)\)\)\); => WorldRenderEvents.LAST.register(context -> Guard.run("gizmos", () -> draw(context.matrixStack())));
+# EntityRenderManager is EntityRenderDispatcher before 1.21.9; the 1.21.11 override's culling box
+\bEntityRenderManager\b => EntityRenderDispatcher
+# Entity features drawn into a VertexConsumerProvider (+ light) before the 1.21.9 command queue
+import net\.minecraft\.client\.render\.command\.OrderedRenderCommandQueue; => import net.minecraft.client.render.VertexConsumerProvider;
+\bOrderedRenderCommandQueue queue\b => VertexConsumerProvider queue
+Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;\)V => Lnet/minecraft/client/render/VertexConsumerProvider;I)V
+Lnet/minecraft/client/render/command/OrderedRenderCommandQueue; => Lnet/minecraft/client/render/VertexConsumerProvider;

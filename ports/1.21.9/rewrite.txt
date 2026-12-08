@@ -4,4 +4,4 @@
 import net\.fabricmc\.fabric\.api\.client\.rendering\.v1\.world\.WorldRenderEvents; =>
 WorldRenderEvents\.END_MAIN\.register\(context -> onFrame\(\)\); => com.minemenu.compat.WorldFrame.add(() -> onFrame());
 WorldRenderEvents\.END_MAIN\.register\(context -> Guard\.run\("gizmos", \(\) -> draw\(context\.matrices\(\)\)\)\); => com.minemenu.compat.WorldFrame.add(() -> Guard.run("gizmos", () -> draw(new MatrixStack())));
-public List<String> getMixins\(\) \{\s*return null; => public List<String> getMixins() { return List.of("WorldFrameMixin");
+public List<String> getMixins\(\) \{\s*return null; => public List<String> getMixins() { return getClass().getName().startsWith("com.minexray.") ? List.of("WorldFrameMixin") : null;

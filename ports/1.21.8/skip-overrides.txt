@@ -1,0 +1,8 @@
+# 1.21.11 overrides written for 1.21.9+ APIs (input records, render managers, key category objects):
+# 1.21.8 uses the shared file instead, or nothing when there is none.
+com/mineboost/mixin/KeyboardMixin.java
+com/mineboost/mixin/MouseMixin.java
+com/minemenu/mixin/KeyboardMixin.java
+com/minemenu/mixin/HandledScreenMixin.java
+com/minemenu/compat/KeyCategories.java
+com/mineboost/mixin/BlockEntityRenderDispatcherMixin.java

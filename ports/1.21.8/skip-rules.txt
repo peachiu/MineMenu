@@ -1,0 +1,42 @@
+# 1.21.11 rules for 1.21.9+ changes that 1.21.8 doesn't have (copied exactly from ../1.21.11/rewrite.txt).
+\.getServerWorld\(\) => .getEntityWorld()
+\b(player|serverPlayer|newPlayer|host\(\))\.getServer\(\) => $1.getEntityWorld().getServer()
+\b(player|serverPlayer|newPlayer|entity|mob|arrow|best|trident|target|killer|living|pet|body|self|projectile|victim|attacker|owner|marker|animal|stand|creature|camera)\.getWorld\(\) => $1.getEntityWorld()
+\b(player|serverPlayer|newPlayer|entity|mob|arrow|best|trident|target|killer|living|pet|body|self|projectile|victim|attacker|owner|marker|animal|stand|creature)\.getPos\(\) => $1.getEntityPos()
+public boolean keyPressed\(int keyCode, int scanCode, int modifiers\) \{ => public boolean keyPressed(net.minecraft.client.input.KeyInput input) { int keyCode = input.key(), scanCode = input.scancode(), modifiers = input.modifiers();
+public boolean charTyped\(char chr, int modifiers\) \{ => public boolean charTyped(net.minecraft.client.input.CharInput input) { char chr = (char) input.codepoint(); int modifiers = input.modifiers();
+public boolean mouseClicked\(double mouseX, double mouseY, int button\) \{ => public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) { double mouseX = click.x(), mouseY = click.y(); int button = click.button();
+public boolean mouseDragged\(double mouseX, double mouseY, int button, double deltaX, double deltaY\) \{ => public boolean mouseDragged(net.minecraft.client.gui.Click click, double deltaX, double deltaY) { double mouseX = click.x(), mouseY = click.y(); int button = click.button();
+\bhasControlDown\(\) => net.minecraft.client.MinecraftClient.getInstance().isCtrlPressed()
+static final String CATEGORY = "key\.categories\.(\w+)"; => static final net.minecraft.client.option.KeyBinding.Category CATEGORY = com.minemenu.compat.KeyCategories.of("$1");
+, "key\.categories\.(\w+)"\) => , com.minemenu.compat.KeyCategories.of("$1"))
+\b(enemy|attacker|target)\.damage\( => $1.damage((net.minecraft.server.world.ServerWorld) $1.getEntityWorld(),
+\b(target|killer)\.kill\(\) => $1.kill((net.minecraft.server.world.ServerWorld) $1.getEntityWorld())
+\.startRiding\((\w+), true\) => .startRiding($1, true, true)
+getProfile\(\)\.getName\(\) => getProfile().name()
+getGameProfile\(\)\.getName\(\) => getGameProfile().name()
+server\.isHost\((\w+)\.getGameProfile\(\)\) => server.isHost(new net.minecraft.server.PlayerConfigEntry($1.getGameProfile()))
+\.drawBorder\( => .drawStrokedRectangle(
+public void onOpen\(PlayerEntity player\) => public void onOpen(net.minecraft.entity.ContainerUser player)
+public void onClose\(PlayerEntity player\) => public void onClose(net.minecraft.entity.ContainerUser player)
+public void render\(DrawContext context, int index, int y, int x, int entryWidth, int entryHeight,\s*int mouseX, int mouseY, boolean hovered, float tickDelta\) \{ => public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float tickDelta) { int index = 0, x = getContentX(), y = getContentY(), entryWidth = getContentWidth(), entryHeight = getContentHeight();
+public void onPress\(\) \{ => public void onPress(net.minecraft.client.input.AbstractInput input) {
+client\.debugRenderer\.toggleShowChunkBorder\(\) => client.debugHudEntryList.toggleVisibility(net.minecraft.client.gui.hud.debug.DebugHudEntries.CHUNK_BORDERS)
+import net\.fabricmc\.fabric\.api\.client\.rendering\.v1\.WorldRenderEvents; => import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net\.fabricmc\.fabric\.api\.client\.rendering\.v1\.WorldRenderContext; => import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+WorldRenderEvents\.END\.register\( => WorldRenderEvents.END_MAIN.register(
+ItemStack left = player\.eatFood\(player\.getEntityWorld\(\), stack, food\); => ItemStack left = stack.finishUsing(player.getEntityWorld(), player);
+c\.currentScreen\.charTyped\(ch, 0\); => c.currentScreen.charTyped(new net.minecraft.client.input.CharInput(ch, 0));
+c\.currentScreen\.keyPressed\(key, scancode, 0\); => c.currentScreen.keyPressed(new net.minecraft.client.input.KeyInput(key, scancode, 0));
+c\.currentScreen\.mouseClicked\(x, y, button\); => c.currentScreen.mouseClicked(new net.minecraft.client.gui.Click(x, y, new net.minecraft.client.input.MouseInput(button, 0)), false);
+c\.keyboard\.onKey\(c\.getWindow\(\)\.getHandle\(\), key, scancode, action, 0\); => com.minemenu.core.Keys.onKey(c, key, scancode, action, 0);
+\{ button\.onPress\(\); \} => { button.onPress(new net.minecraft.client.input.KeyInput(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0, 0)); }
+\ba\.getPos\(\)\.add => a.getEntityPos().add
+super\.keyPressed\(keyCode, scanCode, modifiers\) => super.keyPressed(input)
+super\.charTyped\(chr, modifiers\) => super.charTyped(input)
+super\.mouseClicked\(mouseX, mouseY, button\) => super.mouseClicked(click, doubled)
+super\.mouseDragged\(mouseX, mouseY, button, deltaX, deltaY\) => super.mouseDragged(click, deltaX, deltaY)
+\.executeWithPrefix\( => .parseAndExecute(
+\bdescription\.count\(\) => description.getLineCount()
+binding\.getTranslationKey\(\) => binding.getId()
+description\.drawCenterWithShadow\(context, ([^,]+), ([^)]+)\) => description.draw(context, net.minecraft.client.font.MultilineText.Alignment.CENTER, $1, $2, 9, true, 0xFFFFFFFF)
