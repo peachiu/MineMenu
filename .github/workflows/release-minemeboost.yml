@@ -56,6 +56,7 @@ jobs:
         run: |
           for port in ports/*/; do
             [ -f "$port/build.gradle" ] || continue
+            [ -f "$port/NOT_READY" ] && continue # a port still being made
             java=$(grep '^port_java=' "$port/gradle.properties" | cut -d= -f2)
             home=$JAVA_HOME
             if [ -n "$java" ]; then home_var="JAVA_HOME_${java}_X64"; home=${!home_var}; fi
@@ -74,7 +75,7 @@ jobs:
           # The Minecraft versions this release has jars for, for the release title.
           mc="1.21–1.21.1"
           for port in ../ports/*/; do
-            [ -f "$port/build.gradle" ] && mc="$mc, $(grep '^minecraft_version=' "$port/gradle.properties" | cut -d= -f2)"
+            [ -f "$port/build.gradle" ] && [ ! -f "$port/NOT_READY" ] && mc="$mc, $(grep '^minecraft_version=' "$port/gradle.properties" | cut -d= -f2)"
           done
           echo "mc=$mc" >> "$GITHUB_OUTPUT"
           # Versions like 8.0.0-beta.1734.2 are published as pre-releases (and not marked "Latest").
