@@ -1,5 +1,6 @@
 package com.minemenu.items;
 
+import com.minemenu.compat.Rules;
 import com.minemenu.CheatState;
 import com.minemenu.Feature;
 import com.minemenu.LocalHost;
@@ -15,7 +16,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameRules;
 
 import java.util.List;
 
@@ -29,7 +29,7 @@ public final class DeathChest {
 
     public static void afterDeath(LivingEntity entity) {
         if (!(entity instanceof ServerPlayerEntity player) || !CheatState.isOn(Feature.DEATH_CHEST) || !LocalHost.is(player)
-                || player.getServerWorld().getGameRules().getBoolean(GameRules.KEEP_INVENTORY)) {
+                || Rules.get(player.getServerWorld(), Rules.Rule.KEEP_INVENTORY)) {
             return;
         }
         Guard.run(Feature.DEATH_CHEST, () -> place(player));

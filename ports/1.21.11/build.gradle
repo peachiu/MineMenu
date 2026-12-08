@@ -1,0 +1,123 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+}
+
+// MineMeBoostXray for Minecraft 1.21.11: the shared code with overrides/ laid on top (see gradle.properties).
+version = project.mod_version + "+mc" + project.minecraft_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+def root = file('../..')
+def sharedJava = ['src/main/java', 'mineboost/src/main/java', 'minexray/src/main/java', 'minemeboost/src/main/java'].collect { new File(root, it) }
+def sharedResources = ['src/main/resources', 'mineboost/src/main/resources', 'minexray/src/main/resources', 'minemeboost/src/main/resources'].collect { new File(root, it) }
+
+// Paths (relative, e.g. com/minemenu/Foo.java) that this version replaces (overrides/...) or drops (overrides/removed.txt).
+def overridden = { File dir -> dir.exists() ? fileTree(dir) { exclude '.keep' }.files.collect { dir.toPath().relativize(it.toPath()).toString().replace('\\', '/') } as Set : [] as Set }
+def removed = file('overrides/removed.txt').exists() ? file('overrides/removed.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') } as Set : [] as Set
+
+// rewrite.txt: "regex => replacement" lines applied to each shared Java file as a whole (not to overrides/), in order.
+// A pattern may span lines (\s+ matches line breaks).
+WholeFileRewrite.rules = file('rewrite.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') && it.contains(' => ') }
+        .collect { def parts = it.split(' => ', 2); [java.util.regex.Pattern.compile(parts[0]), parts[1]] }
+
+def mergeSources = { String name, List<File> shared, File overrides ->
+    tasks.register(name, Sync) {
+        def skip = overridden(overrides) + removed
+        inputs.file(file('rewrite.txt'))
+        shared.each { dir -> from(dir) {
+            exclude { e -> skip.contains(e.relativePath.pathString) }
+            filesMatching('**/*.java') { filter(WholeFileRewrite) }
+        } }
+        from(overrides) { exclude '.keep' }
+        into layout.buildDirectory.dir("merged/" + name)
+        inputs.file(file('overrides/removed.txt')).optional()
+    }
+}
+mergeSources('mergeJava', sharedJava, file('overrides/java'))
+mergeSources('mergeResources', sharedResources, file('overrides/resources'))
+mergeSources('mergeClienttest', [new File(root, 'minemeboost/src/clienttest/java')], file('overrides/clienttest'))
+
+repositories {
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+sourceSets {
+    main {
+        java { srcDirs = [layout.buildDirectory.dir("merged/mergeJava")] }
+        resources { srcDirs = [] }
+    }
+    modmenuStub {
+        java { srcDirs = [new File(root, 'minemeboost/src/modmenuStub/java')] }
+        compileClasspath += configurations.compileClasspath
+    }
+}
+sourceSets.main.compileClasspath += sourceSets.modmenuStub.output
+compileJava.dependsOn 'mergeJava'
+
+loom {
+    mixin { defaultRefmapName = "minemeboost-refmap.json" }
+}
+
+def shaderOut = layout.buildDirectory.dir("generated/shaderpack")
+tasks.register('zipShaderPack', Zip) {
+    from(new File(root, 'shaderpack/mine-shader')) { include 'shaders/**' }
+    archiveFileName = project.shader_pack + ".zip"
+    destinationDirectory = shaderOut.map { it.dir("assets/minemeboost/shaderpacks") }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    doFirst { delete(fileTree(destinationDirectory)) }
+}
+
+processResources {
+    dependsOn 'zipShaderPack', 'mergeResources'
+    from(shaderOut)
+    from(layout.buildDirectory.dir("merged/mergeResources")) {
+        // Only the combined mod's fabric.mod.json (minemeboost's): the three mods' own ones are left out.
+        exclude { e -> e.name == 'fabric.mod.json' }
+    }
+    from(new File(root, 'minemeboost/src/main/resources/fabric.mod.json'))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    filesMatching("assets/minemeboost/shaderpack.txt") { expand "shader_pack": project.shader_pack }
+    // 1.21.9+ key category labels are "key.category.NAME.keys": copy them from the old "key.categories.NAME".
+    filesMatching('assets/*/lang/*.json') {
+        filter { String line ->
+            def m = line =~ /^(\s*)"key\.categories\.(\w+)": (.*?),?\s*$/
+            m.matches() ? line + "\n" + m.group(1) + '"key.category.' + m.group(2) + '.keys": ' + m.group(3) + ',' : line
+        }
+    }
+    filesMatching(['mineboost.mixins.json', 'minemenu.mixins.json', 'minexray.mixins.json']) {
+        filter { String line -> line.contains('"required"') ? line + '\n  "refmap": "minemeboost-refmap.json",' : line }
+    }
+    inputs.property "version", project.version
+    inputs.property "minecraft_range", project.minecraft_range
+    filteringCharset "UTF-8"
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version, "minecraft_version": project.minecraft_version,
+                "minecraft_range": project.minecraft_range, "loader_version": project.loader_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 21; it.options.compilerArgs += ["-Xmaxerrs", "100000"] }
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+class WholeFileRewrite extends FilterReader {
+    static List rules = []
+
+    WholeFileRewrite(Reader input) {
+        super(new StringReader(rewriteAll(input.text)))
+    }
+
+    static String rewriteAll(String text) {
+        rules.inject(text) { String acc, rule -> rule[0].matcher(acc).replaceAll(rule[1]) }
+    }
+}

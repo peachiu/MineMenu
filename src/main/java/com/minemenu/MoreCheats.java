@@ -1,5 +1,6 @@
 package com.minemenu;
 
+import com.minemenu.compat.Rules;
 import net.minecraft.block.AzaleaBlock;
 import net.minecraft.block.BambooBlock;
 import net.minecraft.block.BambooShootBlock;
@@ -34,7 +35,6 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 import java.util.HashMap;
@@ -74,9 +74,8 @@ public final class MoreCheats {
         switch (feature) {
             case FEATHER_FALL -> addSlowFalling(player);
             case PEACE_MODE -> {
-                GameRules rules = server.getGameRules();
-                originalMobSpawning = rules.getBoolean(GameRules.DO_MOB_SPAWNING);
-                rules.get(GameRules.DO_MOB_SPAWNING).set(false, server);
+                originalMobSpawning = Rules.get(server, Rules.Rule.MOB_SPAWNING);
+                Rules.set(server, Rules.Rule.MOB_SPAWNING, false);
             }
             default -> {
             }
@@ -92,7 +91,7 @@ public final class MoreCheats {
                 }
             }
             case PEACE_MODE -> {
-                server.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(originalMobSpawning == null || originalMobSpawning, server);
+                Rules.set(server, Rules.Rule.MOB_SPAWNING, originalMobSpawning == null || originalMobSpawning);
                 originalMobSpawning = null;
             }
             case STUN_HITS -> unstunAll(server);

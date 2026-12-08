@@ -1,5 +1,6 @@
 package com.minemenu.op;
 
+import com.minemenu.compat.Rules;
 import com.minemenu.ui.Theme;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -10,7 +11,6 @@ import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.world.GameRules;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,18 +24,19 @@ import java.util.Locale;
 public class ServerAdminScreen extends Screen {
     private enum Tab { PLAYERS, RULES, WORLD }
 
-    private record Rule(String name, GameRules.Key<GameRules.BooleanRule> key) {
+    /** name: the label's translation key (minemenu.admin.rule.NAME); the /gamerule name comes from the version's Rules. */
+    private record Rule(String name, Rules.Rule rule) {
     }
 
     private static final List<Rule> RULES = List.of(
-            new Rule("keepInventory", GameRules.KEEP_INVENTORY), new Rule("doDaylightCycle", GameRules.DO_DAYLIGHT_CYCLE),
-            new Rule("doWeatherCycle", GameRules.DO_WEATHER_CYCLE), new Rule("doMobSpawning", GameRules.DO_MOB_SPAWNING),
-            new Rule("mobGriefing", GameRules.DO_MOB_GRIEFING), new Rule("doFireTick", GameRules.DO_FIRE_TICK),
-            new Rule("doInsomnia", GameRules.DO_INSOMNIA), new Rule("naturalRegeneration", GameRules.NATURAL_REGENERATION),
-            new Rule("doImmediateRespawn", GameRules.DO_IMMEDIATE_RESPAWN), new Rule("announceAdvancements", GameRules.ANNOUNCE_ADVANCEMENTS),
-            new Rule("showDeathMessages", GameRules.SHOW_DEATH_MESSAGES), new Rule("doMobLoot", GameRules.DO_MOB_LOOT),
-            new Rule("doTileDrops", GameRules.DO_TILE_DROPS), new Rule("doPatrolSpawning", GameRules.DO_PATROL_SPAWNING),
-            new Rule("doTraderSpawning", GameRules.DO_TRADER_SPAWNING), new Rule("disableRaids", GameRules.DISABLE_RAIDS));
+            new Rule("keepInventory", Rules.Rule.KEEP_INVENTORY), new Rule("doDaylightCycle", Rules.Rule.DAYLIGHT_CYCLE),
+            new Rule("doWeatherCycle", Rules.Rule.WEATHER_CYCLE), new Rule("doMobSpawning", Rules.Rule.MOB_SPAWNING),
+            new Rule("mobGriefing", Rules.Rule.MOB_GRIEFING), new Rule("doFireTick", Rules.Rule.FIRE_TICK),
+            new Rule("doInsomnia", Rules.Rule.INSOMNIA), new Rule("naturalRegeneration", Rules.Rule.NATURAL_REGENERATION),
+            new Rule("doImmediateRespawn", Rules.Rule.IMMEDIATE_RESPAWN), new Rule("announceAdvancements", Rules.Rule.ANNOUNCE_ADVANCEMENTS),
+            new Rule("showDeathMessages", Rules.Rule.SHOW_DEATH_MESSAGES), new Rule("doMobLoot", Rules.Rule.MOB_LOOT),
+            new Rule("doTileDrops", Rules.Rule.TILE_DROPS), new Rule("doPatrolSpawning", Rules.Rule.PATROL_SPAWNING),
+            new Rule("doTraderSpawning", Rules.Rule.TRADER_SPAWNING), new Rule("disableRaids", Rules.Rule.DISABLE_RAIDS));
     private static final int ROW = 22;
 
     private static Tab tab = Tab.PLAYERS;
@@ -179,17 +180,17 @@ public class ServerAdminScreen extends Screen {
             int ry = y + (i / 2) * ROW;
             Text label = Text.translatable("minemenu.admin.rule." + rule.name());
             if (local != null) {
-                boolean on = local.getGameRules().getBoolean(rule.key());
+                boolean on = Rules.get(local, rule.rule());
                 label = label.copy().append(": ").append(Text.translatable(on ? "minemenu.text.on" : "minemenu.text.off").formatted(on ? Formatting.GREEN : Formatting.RED));
             }
             addDrawableChild(ButtonWidget.builder(label, b -> {
-            }).dimensions(x, ry, columnWidth - 92, 20).tooltip(Tooltip.of(Text.literal("/gamerule " + rule.name()))).build()).active = false;
+            }).dimensions(x, ry, columnWidth - 92, 20).tooltip(Tooltip.of(Text.literal("/gamerule " + rule.rule().command()))).build()).active = false;
             small("minemenu.admin.on", x + columnWidth - 88, ry, 42, () -> {
-                run("gamerule " + rule.name() + " true");
+                run("gamerule " + rule.rule().command() + " " + rule.rule().commandValue(true));
                 clearAndInit();
             });
             small("minemenu.admin.off", x + columnWidth - 44, ry, 42, () -> {
-                run("gamerule " + rule.name() + " false");
+                run("gamerule " + rule.rule().command() + " " + rule.rule().commandValue(false));
                 clearAndInit();
             });
         }

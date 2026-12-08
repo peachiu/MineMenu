@@ -1,5 +1,6 @@
 package com.minemenu;
 
+import com.minemenu.compat.Rules;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -40,7 +41,6 @@ import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import org.joml.Vector3f;
 
@@ -85,16 +85,15 @@ public final class ExtraCheats {
     // ------------------------------------------------------------------
 
     public static void enable(MinecraftServer server, ServerPlayerEntity player, Feature feature) {
-        GameRules rules = server.getGameRules();
         switch (feature) {
             case KEEP_INVENTORY -> {
-                originalKeepInventory = rules.getBoolean(GameRules.KEEP_INVENTORY);
-                rules.get(GameRules.KEEP_INVENTORY).set(true, server);
+                originalKeepInventory = Rules.get(server, Rules.Rule.KEEP_INVENTORY);
+                Rules.set(server, Rules.Rule.KEEP_INVENTORY, true);
             }
             case ALWAYS_DAY -> {
-                originalWeatherCycle = rules.getBoolean(GameRules.DO_WEATHER_CYCLE);
+                originalWeatherCycle = Rules.get(server, Rules.Rule.WEATHER_CYCLE);
                 com.minemenu.core.DayCycle.stop(server, com.minemenu.core.DayCycle.Reason.ALWAYS_DAY);
-                rules.get(GameRules.DO_WEATHER_CYCLE).set(false, server);
+                Rules.set(server, Rules.Rule.WEATHER_CYCLE, false);
                 for (ServerWorld world : server.getWorlds()) {
                     world.setTimeOfDay(6000); // midday
                 }
@@ -107,15 +106,14 @@ public final class ExtraCheats {
 
     /** {@code player} may be null when the host has already left (the game rules still get restored). */
     public static void disable(MinecraftServer server, ServerPlayerEntity player, Feature feature) {
-        GameRules rules = server.getGameRules();
         switch (feature) {
             case KEEP_INVENTORY -> {
-                rules.get(GameRules.KEEP_INVENTORY).set(originalKeepInventory != null && originalKeepInventory, server);
+                Rules.set(server, Rules.Rule.KEEP_INVENTORY, originalKeepInventory != null && originalKeepInventory);
                 originalKeepInventory = null;
             }
             case ALWAYS_DAY -> {
                 com.minemenu.core.DayCycle.release(server, com.minemenu.core.DayCycle.Reason.ALWAYS_DAY);
-                rules.get(GameRules.DO_WEATHER_CYCLE).set(originalWeatherCycle == null || originalWeatherCycle, server);
+                Rules.set(server, Rules.Rule.WEATHER_CYCLE, originalWeatherCycle == null || originalWeatherCycle);
                 originalWeatherCycle = null;
             }
             case MOB_GLOW -> {

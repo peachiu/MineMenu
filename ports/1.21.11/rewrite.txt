@@ -1,0 +1,108 @@
+# Text rewrites applied to the shared code when it's built for this Minecraft version (one per line:
+#   regex => replacement   (Java regex; $1 etc. for groups). Overrides (overrides/java) aren't rewritten.
+# Every rewrite is checked by the compiler: a wrong one doesn't compile.
+
+# Entity: renamed in 1.21.2-1.21.9
+\.getServerWorld\(\) => .getEntityWorld()
+\.prevYaw\b => .lastYaw
+\.prevPitch\b => .lastPitch
+\.prevHeadYaw\b => .lastHeadYaw
+\.prevBodyYaw\b => .lastBodyYaw
+\.prevX\b => .lastX
+\.prevY\b => .lastY
+\.prevZ\b => .lastZ
+\.isFallFlying\(\) => .isGliding()
+\.velocityModified\b => .velocityDirty
+
+# Attributes: "GENERIC_" / "PLAYER_" prefixes dropped in 1.21.2
+EntityAttributes\.GENERIC_ => EntityAttributes.
+EntityAttributes\.PLAYER_ => EntityAttributes.
+
+# Options
+net\.minecraft\.client\.option\.ParticlesMode => net.minecraft.particle.ParticlesMode
+\.getGraphicsMode\(\) => .getPreset()
+
+# Entity position / world / server (1.21.9: getPos -> getEntityPos, getWorld -> getEntityWorld; getServer removed)
+\b(player|serverPlayer|newPlayer|host\(\))\.getServer\(\) => $1.getEntityWorld().getServer()
+\b(player|serverPlayer|newPlayer|entity|mob|arrow|best|trident|target|killer|living|pet|body|self|projectile|victim|attacker|owner|marker|animal|stand|creature|camera)\.getWorld\(\) => $1.getEntityWorld()
+\b(player|serverPlayer|newPlayer|entity|mob|arrow|best|trident|target|killer|living|pet|body|self|projectile|victim|attacker|owner|marker|animal|stand|creature)\.getPos\(\) => $1.getEntityPos()
+# Camera.getPos -> getCameraPos
+\bcamera\.getPos\(\) => camera.getCameraPos()
+getCamera\(\)\.getPos\(\) => getCamera().getCameraPos()
+
+# Screens: input records since 1.21.9 (the body keeps using the same variable names)
+public boolean keyPressed\(int keyCode, int scanCode, int modifiers\) \{ => public boolean keyPressed(net.minecraft.client.input.KeyInput input) { int keyCode = input.key(), scanCode = input.scancode(), modifiers = input.modifiers();
+super\.keyPressed\(keyCode, scanCode, modifiers\) => super.keyPressed(input)
+public boolean charTyped\(char chr, int modifiers\) \{ => public boolean charTyped(net.minecraft.client.input.CharInput input) { char chr = (char) input.codepoint(); int modifiers = input.modifiers();
+super\.charTyped\(chr, modifiers\) => super.charTyped(input)
+public boolean mouseClicked\(double mouseX, double mouseY, int button\) \{ => public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) { double mouseX = click.x(), mouseY = click.y(); int button = click.button();
+super\.mouseClicked\(mouseX, mouseY, button\) => super.mouseClicked(click, doubled)
+public boolean mouseDragged\(double mouseX, double mouseY, int button, double deltaX, double deltaY\) \{ => public boolean mouseDragged(net.minecraft.client.gui.Click click, double deltaX, double deltaY) { double mouseX = click.x(), mouseY = click.y(); int button = click.button();
+super\.mouseDragged\(mouseX, mouseY, button, deltaX, deltaY\) => super.mouseDragged(click, deltaX, deltaY)
+\bhasControlDown\(\) => net.minecraft.client.MinecraftClient.getInstance().isCtrlPressed()
+MinecraftClient\.IS_SYSTEM_MAC => (net.minecraft.util.Util.getOperatingSystem() == net.minecraft.util.Util.OperatingSystem.OSX)
+
+# Key categories: objects since 1.21.9
+static final String CATEGORY = "key\.categories\.(\w+)"; => static final net.minecraft.client.option.KeyBinding.Category CATEGORY = com.minemenu.compat.KeyCategories.of("$1");
+, "key\.categories\.(\w+)"\) => , com.minemenu.compat.KeyCategories.of("$1"))
+
+# Entities: world and spawn reason passed explicitly (1.21.2)
+EntityType\.([A-Z_]+)\.create\(([\w.()]+)\) => EntityType.$1.create($2, net.minecraft.entity.SpawnReason.COMMAND)
+\btype\.create\(client\.world\) => type.create(client.world, net.minecraft.entity.SpawnReason.COMMAND)
+\b(enemy|attacker|target)\.damage\( => $1.damage((net.minecraft.server.world.ServerWorld) $1.getEntityWorld(), 
+\b(target|killer)\.kill\(\) => $1.kill((net.minecraft.server.world.ServerWorld) $1.getEntityWorld())
+\.teleport\((\w+), ([^,;]+), ([^,;]+), ([^,;]+), ([^,;]+), ([^,;]+)\); => .teleport($1, $2, $3, $4, java.util.Set.of(), $5, $6, false);
+\.startRiding\((\w+), true\) => .startRiding($1, true, true)
+
+# Registries (1.21.2)
+getRegistryManager\(\)\.get\( => getRegistryManager().getOrThrow(
+\.getOrEmpty\( => .getOptionalValue(
+getWrapperOrThrow\( => getOrThrow(
+Registries\.BLOCK\.getReadOnlyWrapper\(\) => Registries.BLOCK
+\bworld\.getTopY\(\) => world.getTopYInclusive()
+
+# Commands and permissions (1.21.11)
+\.withLevel\(4\) => .withPermissions(net.minecraft.command.permission.LeveledPermissionPredicate.OWNERS)
+\.executeWithPrefix\( => .parseAndExecute(
+\.hasPermissionLevel\(2\) => .getPermissions().hasPermission(new net.minecraft.command.permission.Permission.Level(net.minecraft.command.permission.PermissionLevel.GAMEMASTERS))
+
+# Inventory (1.21.5)
+\binventory\.main\b => inventory.getMainStacks()
+\binventory\.selectedSlot = ([^;]+); => inventory.setSelectedSlot($1);
+\binventory\.selectedSlot\b => inventory.getSelectedSlot()
+\binventory\.getMainHandStack\(\) => inventory.getSelectedStack()
+
+# Players: GameProfile is a record (authlib 7), PlayerConfigEntry for server lists (1.21.9)
+getProfile\(\)\.getName\(\) => getProfile().name()
+getGameProfile\(\)\.getName\(\) => getGameProfile().name()
+server\.isHost\((\w+)\.getGameProfile\(\)\) => server.isHost(new net.minecraft.server.PlayerConfigEntry($1.getGameProfile()))
+GameMode\.byName\( => GameMode.byId(
+
+# Screens and drawing (1.21.6-1.21.9)
+\.drawBorder\( => .drawStrokedRectangle(
+\bsetScrollAmount\( => setScrollY(
+\.getScrollAmount\(\) => .getScrollY()
+\)\.alignLeft\(\)\) => ))
+\bdescription\.count\(\) => description.getLineCount()
+context\.getMatrices\(\)\.push\(\) => context.getMatrices().pushMatrix()
+context\.getMatrices\(\)\.pop\(\) => context.getMatrices().popMatrix()
+context\.getMatrices\(\)\.translate\(([^;]+), 0\); => context.getMatrices().translate($1);
+context\.getMatrices\(\)\.scale\(([^;,]+), ([^;,]+), 1(\.0f?)?\); => context.getMatrices().scale($1, $2);
+Registries\.ITEM_GROUP\.getOrThrow\(key\)\.getDisplayStacks => Registries.ITEM_GROUP.getOrThrow(key).value().getDisplayStacks
+
+# Misc API changes
+binding\.getTranslationKey\(\) => binding.getId()
+client\.world\.addParticle\( => client.world.addParticleClient(
+\.isOpaqueFullCube\(world, pos\) => .isOpaqueFullCube()
+client\.getEntityRenderDispatcher\(\)\.getRotation\(\) => client.gameRenderer.getCamera().getRotation()
+public void onOpen\(PlayerEntity player\) => public void onOpen(net.minecraft.entity.ContainerUser player)
+public void onClose\(PlayerEntity player\) => public void onClose(net.minecraft.entity.ContainerUser player)
+limbAnimator\.updateLimbs\(([^;]+)\); => limbAnimator.updateLimbs($1, 1.0f);
+false, Blocks\.STRUCTURE_VOID\) => false, java.util.List.of(Blocks.STRUCTURE_VOID))
+private record FadingConsumer\(VertexConsumer inner, float alpha\) implements VertexConsumer \{ => private record FadingConsumer(VertexConsumer inner, float alpha) implements VertexConsumer { @Override public VertexConsumer lineWidth(float width) { inner.lineWidth(width); return this; }
+import net\.minecraft\.util\.TypedActionResult; => import net.minecraft.util.ActionResult;
+return TypedActionResult\.success\([^;]*\); => return ActionResult.SUCCESS;
+return TypedActionResult\.pass\([^;]*\); => return ActionResult.PASS;
+\binventory\.offHand\b => com.minemenu.compat.InvCompat.offHand(inventory)
+# List rows: render(context, mouseX, mouseY, hovered, delta) since 1.21.9; position from the entry itself
+public void render\(DrawContext context, int index, int y, int x, int entryWidth, int entryHeight,\s*int mouseX, int mouseY, boolean hovered, float tickDelta\) \{ => public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float tickDelta) { int index = 0, x = getContentX(), y = getContentY(), entryWidth = getContentWidth(), entryHeight = getContentHeight();

@@ -1,7 +1,7 @@
 package com.minemenu.core;
 
+import com.minemenu.compat.Rules;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.GameRules;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -27,19 +27,18 @@ public final class DayCycle {
     }
 
     public static synchronized void stop(MinecraftServer server, Reason reason) {
-        GameRules.BooleanRule rule = server.getGameRules().get(GameRules.DO_DAYLIGHT_CYCLE);
         if (reasons.isEmpty()) {
-            original = rule.get();
+            original = Rules.get(server, Rules.Rule.DAYLIGHT_CYCLE);
         }
         reasons.add(reason);
-        rule.set(false, server);
+        Rules.set(server, Rules.Rule.DAYLIGHT_CYCLE, false);
     }
 
     public static synchronized void release(MinecraftServer server, Reason reason) {
         if (!reasons.remove(reason) || !reasons.isEmpty()) {
             return;
         }
-        server.getGameRules().get(GameRules.DO_DAYLIGHT_CYCLE).set(original == null || original, server);
+        Rules.set(server, Rules.Rule.DAYLIGHT_CYCLE, original == null || original);
         original = null;
     }
 }

@@ -45,8 +45,7 @@ public final class Bootstrap {
                 turnOff(com.minemenu.Feature.MORPH);
             }
         });
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseAmount, amount, blocked) ->
-                com.minemenu.combat.CombatModules.afterDamage(entity, source, amount));
+        registerAfterDamage();
         net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> {
             if (LocalHost.is(player)) {
                 turnOff(com.minemenu.Feature.MORPH); // a new dimension: back to normal
@@ -98,5 +97,38 @@ public final class Bootstrap {
             com.minemenu.hud.HudModules.refresh(client);
         });
         Modules.clientTick(client);
+    }
+
+    /**
+     * Lifesteal heals from the damage actually dealt: ServerLivingEntityEvents.AFTER_DAMAGE. That event only exists in
+     * Fabric API for 1.21.1 (not in the last one for Minecraft 1.21, 0.102), so it's looked up by name; without it,
+     * ALLOW_DAMAGE (in every version) is used, with the damage before armour.
+     */
+    private static void registerAfterDamage() {
+        try {
+            Object event = ServerLivingEntityEvents.class.getField("AFTER_DAMAGE").get(null);
+            Class<?> listener = Class.forName("net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents$AfterDamage");
+            Object proxy = java.lang.reflect.Proxy.newProxyInstance(listener.getClassLoader(), new Class<?>[]{listener}, (self, method, args) -> {
+                if (method.getName().equals("afterDamage") && args != null && args.length >= 4) {
+                    com.minemenu.combat.CombatModules.afterDamage((net.minecraft.entity.LivingEntity) args[0],
+                            (net.minecraft.entity.damage.DamageSource) args[1], (Float) args[3]);
+                    return null;
+                }
+                return switch (method.getName()) {
+                    case "hashCode" -> System.identityHashCode(self);
+                    case "equals" -> self == args[0];
+                    case "toString" -> "MineMenu AfterDamage";
+                    default -> null;
+                };
+            });
+            @SuppressWarnings("unchecked")
+            net.fabricmc.fabric.api.event.Event<Object> typed = (net.fabricmc.fabric.api.event.Event<Object>) event;
+            typed.register(proxy);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+                com.minemenu.combat.CombatModules.afterDamage(entity, source, amount);
+                return true;
+            });
+        }
     }
 }

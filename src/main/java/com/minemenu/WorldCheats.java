@@ -1,5 +1,6 @@
 package com.minemenu;
 
+import com.minemenu.compat.Rules;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Fertilizable;
@@ -23,7 +24,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.gen.structure.StructureKeys;
@@ -67,7 +67,7 @@ public final class WorldCheats {
     public static void tick(ServerPlayerEntity player, Set<Feature> applied, int tickCounter) {
         MinecraftServer server = player.getServer();
         if (daySpeed > 1 && server != null && !applied.contains(Feature.ALWAYS_DAY)
-                && server.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)) {
+                && Rules.get(server, Rules.Rule.DAYLIGHT_CYCLE)) {
             ServerWorld overworld = server.getOverworld();
             overworld.setTimeOfDay(overworld.getTimeOfDay() + daySpeed - 1); // the normal +1 happens anyway
         }

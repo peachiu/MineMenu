@@ -34,3 +34,5 @@ replay_*.log
 run-prod/
 !minemeboost/src/clienttest/run/
 !minexray/src/clienttest/run/
+ports/*/build/
+ports/*/.gradle/
