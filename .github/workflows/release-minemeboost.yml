@@ -21,7 +21,10 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
+          # 21 is the default; 25 is there for ports that need it (port_java=25 in their gradle.properties).
+          java-version: |
+            25
+            21
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -47,12 +50,33 @@ jobs:
           python3 ../modpack/make_mrpack.py "dist/MineMeBoostXray-$version.jar" "$version" "dist/MineMeBoostXray-$version-Modpack.mrpack" "dist/$shader.zip"
           ls -l dist
 
+      # 8.0.0-beta.1737: one more jar per newer Minecraft version, built from the same code (ports/<minecraft version>).
+      - name: Build for the other Minecraft versions
+        working-directory: .
+        run: |
+          for port in ports/*/; do
+            [ -f "$port/build.gradle" ] || continue
+            java=$(grep '^port_java=' "$port/gradle.properties" | cut -d= -f2)
+            home=$JAVA_HOME
+            if [ -n "$java" ]; then home_var="JAVA_HOME_${java}_X64"; home=${!home_var}; fi
+            (cd "$port" && JAVA_HOME="$home" ./gradlew build --no-daemon)
+            cp "$port"build/libs/*+mc*.jar minemeboost/dist/
+          done
+          rm -f minemeboost/dist/*-sources.jar
+          ls -l minemeboost/dist
+
       - name: Work out the release tag
         id: tag
         run: |
           version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "name=minemeboostxray-v$version" >> "$GITHUB_OUTPUT"
+          # The Minecraft versions this release has jars for, for the release title.
+          mc="1.21–1.21.1"
+          for port in ../ports/*/; do
+            [ -f "$port/build.gradle" ] && mc="$mc, $(grep '^minecraft_version=' "$port/gradle.properties" | cut -d= -f2)"
+          done
+          echo "mc=$mc" >> "$GITHUB_OUTPUT"
           # Versions like 8.0.0-beta.1734.2 are published as pre-releases (and not marked "Latest").
           if [[ "$version" == *-* ]]; then echo "pre=true" >> "$GITHUB_OUTPUT"; else echo "pre=false" >> "$GITHUB_OUTPUT"; fi
 
@@ -61,7 +85,7 @@ jobs:
         with:
           tag_name: ${{ steps.tag.outputs.name }}
           target_commitish: ${{ github.sha }}
-          name: MineMeBoostXray v${{ steps.tag.outputs.version }} (Minecraft 1.21.1)
+          name: MineMeBoostXray v${{ steps.tag.outputs.version }} (Minecraft ${{ steps.tag.outputs.mc }})
           body_path: minemeboost/release-notes/v${{ steps.tag.outputs.version }}.md
           files: |
             minemeboost/dist/*.jar

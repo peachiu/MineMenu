@@ -3,3 +3,6 @@
 com/mineboost/mixin/RenderScaleMixin.java
 # Morph's body rendering hook (entity render states since 1.21.2): not on 1.21.11 yet
 com/minemenu/mixin/MorphRenderMixin.java
+# Render Scale's outline-effect accessor (Render Scale isn't on 1.21.11 yet)
+com/mineboost/mixin/WorldRendererOutlineAccessor.java
+com/minemenu/mixin/HealthBarMixin.java

@@ -3,6 +3,11 @@ plugins {
 }
 
 // MineMeBoostXray for Minecraft 1.21.11: the shared code with overrides/ laid on top (see gradle.properties).
+// The version and shader pack name always come from the main build (minemeboost/gradle.properties).
+def mainProps = new Properties()
+file('../../minemeboost/gradle.properties').withInputStream { mainProps.load(it) }
+ext.mod_version = mainProps.getProperty('mod_version')
+ext.shader_pack = mainProps.getProperty('shader_pack')
 version = project.mod_version + "+mc" + project.minecraft_version
 group = project.maven_group
 base { archivesName = project.archives_base_name }
@@ -62,6 +67,12 @@ sourceSets.main.compileClasspath += sourceSets.modmenuStub.output
 compileJava.dependsOn 'mergeJava'
 
 
+// Mixin targets: remapped in the classes by Loom (the mixin configs come from the shared resources, so the old
+// annotation processor wouldn't see them and no refmap would be made).
+loom {
+    mixin { useLegacyMixinAp = false }
+}
+
 def shaderOut = layout.buildDirectory.dir("generated/shaderpack")
 tasks.register('zipShaderPack', Zip) {
     from(new File(root, 'shaderpack/mine-shader')) { include 'shaders/**' }
@@ -89,7 +100,7 @@ processResources {
             m.matches() ? line + "\n" + m.group(1) + '"key.category.' + m.group(2) + '.keys": ' + m.group(3) + ',' : line
         }
     }
-    // (Loom 1.13 remaps mixin annotations in the classes themselves: no refmap.)
+    // (No refmap: Loom remaps the mixin annotations in the classes themselves, see loom.mixin below.)
     inputs.property "version", project.version
     inputs.property "minecraft_range", project.minecraft_range
     filteringCharset "UTF-8"

@@ -10,6 +10,7 @@
     "EntityRendererMixin",
     "FarEntityTickMixin",
     "InGameHudMixin",
+    "InactivityFpsLimiterMixin",
     "ItemEntityRendererMixin",
     "KeyboardMixin",
     "LivingEntityRendererMixin",
@@ -23,8 +24,8 @@
     "SmoothFogMixin",
     "SoundLimitMixin",
     "SpriteAtlasTextureMixin",
-    "WorldRendererMixin",
-    "WorldRendererOutlineAccessor"
+    "WeatherRenderingMixin",
+    "WorldRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
