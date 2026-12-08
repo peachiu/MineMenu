@@ -90,9 +90,10 @@ MineMenu's hacks work in your own worlds: singleplayer, and a world you open to 
 |---|---|---|
 | 1.21 or 1.21.1 | `MineMeBoostXray-<version>.jar` | for 1.21 / 1.21.1 |
 | 1.21.11 | `MineMeBoostXray-<version>+mc1.21.11.jar` | for 1.21.11 |
+| 26.3 (needs Java 25) | `MineMeBoostXray-<version>+mc26.3.jar` (8.0.0-beta.1738 and newer) | for 26.3 |
 
-Versions in between (1.21.2–1.21.10) and 26.x are being made; each gets its own jar when it's ready and tested.
-On 1.21.11 a few features aren't there yet: Render Scale + Sharpen, Impostors, Morph's mob body (Morph still gives the
+Versions in between (1.21.2–1.21.10, 26.1–26.2) are being made; each gets its own jar when it's ready and tested.
+On 1.21.11 and 26.3 a few features aren't there yet: Render Scale + Sharpen, Impostors, Morph's mob body (Morph still gives the
 mob's abilities) and Classic X-Ray's see-through blocks (hidden blocks are still removed).
 
 1. Install the [Fabric Loader](https://fabricmc.net/use/installer/) for your Minecraft version.

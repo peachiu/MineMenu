@@ -117,6 +117,8 @@ processResources {
     filesMatching("fabric.mod.json") {
         expand "version": project.version, "minecraft_version": project.minecraft_version,
                 "minecraft_range": project.minecraft_range, "loader_version": project.loader_version
+        // Minecraft 26.x runs on Java 25.
+        filter { it.replace('"java": ">=21"', '"java": ">=25"') }
     }
 }
 

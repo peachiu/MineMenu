@@ -12,7 +12,7 @@ A **singleplayer-only** fun menu for **Minecraft Java 1.21.1** (Fabric), in **En
 >
 > Each has its own jar on the [Releases page](https://github.com/peachiu/MineMenu/releases). Install only one of the three.
 >
-> **Minecraft 1.21.11:** MineMeBoostXray (8.0.0-beta.1737 and newer) also has a jar for 1.21.11 (`…+mc1.21.11.jar`). See [which jar for which Minecraft](minemeboost/README.md#install).
+> **Minecraft 1.21.11 and 26.3:** MineMeBoostXray also has a jar for 1.21.11 (8.0.0-beta.1737 and newer, `…+mc1.21.11.jar`) and for 26.3 (8.0.0-beta.1738 and newer, `…+mc26.3.jar`, needs Java 25). See [which jar for which Minecraft](minemeboost/README.md#install).
 
 ## Install
 

@@ -279,10 +279,11 @@ abstract class XrayTests extends WorldTests {
             step(120, c -> {
                 check("Classic X-Ray: off puts culling and brightness back", !ClassicXray.active() && c.chunkCullingEnabled == cullingBefore
                         && !ClassicXray.fullBright());
-                check("Classic X-Ray: chunks rebuilt (no rebuild left hanging)", !ClassicXray.rebuilding());
                 check(String.format("Classic X-Ray: the stone floor is back on screen (%.0f%%)", stoneShare(c) * 100), stoneShare(c) > 0.5);
                 shot(c, "xray_classic_off.png");
             });
+            // Software rendering in the tests can take several seconds to rebuild; the safety fallback is 15 s.
+            step(130, c -> check("Classic X-Ray: chunks rebuilt (no rebuild left hanging)", !ClassicXray.rebuilding()));
         }
         // ----- Presets: Diamonds Only drops gold; export/import -----
         step(60, c -> PresetManager.apply("Diamonds Only", true));
