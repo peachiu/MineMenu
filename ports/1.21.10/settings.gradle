@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'minemeboostxray-mc1.21.11'
+rootProject.name = 'minemeboostxray-mc1.21.10'

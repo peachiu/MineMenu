@@ -1,0 +1,2 @@
+# 1.21.11 rules 1.21.9 doesn't use (copied exactly from ../1.21.11/rewrite.txt).
+\.executeWithPrefix\( => .parseAndExecute(
