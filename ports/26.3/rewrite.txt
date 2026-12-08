@@ -1,1 +1,121 @@
 # regex => replacement, applied to the Mojang-named 1.21.11 code (see ../1.21.11/rewrite.txt for the format)
+
+# Menus and HUD draw by "extracting" render state since 26.1 (GuiGraphics -> GuiGraphicsExtractor)
+\bGuiGraphics\b => GuiGraphicsExtractor
+public void render\(GuiGraphicsExtractor => public void extractRenderState(GuiGraphicsExtractor
+super\.render\((\w+), (\w+), (\w+), (\w+)\) => super.extractRenderState($1, $2, $3, $4)
+void renderBackground\(GuiGraphicsExtractor => void extractBackground(GuiGraphicsExtractor
+super\.renderBackground\( => super.extractBackground(
+\.drawString\( => .text(
+\.drawCenteredString\( => .centeredText(
+\.renderItem\( => .item(
+\.renderItemDecorations\( => .itemDecorations(
+\.renderOutline\( => .outline(
+
+# Screens, toasts, chat and the HUD moved to Minecraft.gui (26.1)
+(?<!\.gui)\.setScreen\( => .gui.setScreen(
+(?<![\w.])(client|c|mc|minecraft|MC)\.screen\b => $1.gui.screen()
+this\.minecraft\.screen\b => this.minecraft.gui.screen()
+getInstance\(\)\.screen\b => getInstance().gui.screen()
+\.getToastManager\(\) => .gui.toastManager()
+\.gui\.getChat\(\) => .gui.hud.getChat()
+\.options\.hideGui\b(?!\s*=) => .gui.hud.isHidden()
+\.getMainCamera\(\) => .mainCamera()
+
+# Player messages: displayClientMessage(text, overlay) -> sendOverlayMessage / sendSystemMessage
+\.displayClientMessage\(([^;]*?),\s*true\)\s*; => .sendOverlayMessage($1);
+\.displayClientMessage\(([^;]*?),\s*false\)\s*; => .sendSystemMessage($1);
+
+# GLFW -> SDL3 (26.1): key codes are SDL scancodes now (InputConstants)
+import org\.lwjgl\.glfw\.GLFW; => import com.mojang.blaze3d.platform.InputConstants;
+GLFW\.GLFW_KEY_UNKNOWN => -1
+GLFW\.GLFW_KEY_KP_ENTER => InputConstants.KEY_NUMPADENTER
+GLFW\.GLFW_KEY_ENTER => InputConstants.KEY_RETURN
+GLFW\.GLFW_KEY_RIGHT_SHIFT => InputConstants.KEY_RSHIFT
+GLFW\.GLFW_KEY_LEFT_SHIFT => InputConstants.KEY_LSHIFT
+GLFW\.GLFW_MOD_CONTROL => InputConstants.MOD_CONTROL
+GLFW\.GLFW_PRESS => 1
+GLFW\.GLFW_KEY_(\w+) => InputConstants.KEY_$1
+InputConstants\.Type\.KEYSYM => InputConstants.Type.KEYBOARD
+\.scancode\(\) => .keycode()
+
+# Fabric API renames (26.1)
+net\.fabricmc\.fabric\.api\.client\.keybinding\.v1\.KeyBindingHelper => net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+\bKeyBindingHelper\.registerKeyBinding\( => KeyMappingHelper.registerKeyMapping(
+# --- round 2 ---
+org\.lwjgl\.glfw\.InputConstants => com.mojang.blaze3d.platform.InputConstants
+InputConstants\.Type\.SCANCODE => InputConstants.Type.KEYBOARD
+GLFW\.glfwGetWindowAttrib\(window\.handle\(\), GLFW\.GLFW_ICONIFIED\) == GLFW\.GLFW_TRUE => window.isIconified()
+int modifiers = input\.modifiers\(\); => int modifiers = 0;
+\bself\.screen\b => self.gui.screen()
+screen\.mc\(\)\.screen\b => screen.mc().gui.screen()
+public void renderContent\(GuiGraphicsExtractor => public void extractContent(GuiGraphicsExtractor
+\.getChat\(\)\.addMessage\( => .getChat().addClientSystemMessage(
+client\.getWindow\(\)\.getRefreshRate\(\) => java.util.Optional.ofNullable(client.getWindow().getActiveVideoMode()).map(m -> (int) m.getRefreshRate()).orElse(0)
+\.levelRenderer\.allChanged\(\) => .levelExtractor.allChanged()
+\s*what\.append\(" \| "\)\.append\(client\.levelRenderer\.get(Section|Entity)Statistics\(\)[^;]*; => 
+\w+\.setFilter\(text -> text\.chars\(\)\.allMatch\(Character::isDigit\)\); => 
+Util\.getPlatform\(\)\.openPath\( => com.mojang.blaze3d.Blaze3D.openPath(
+# Fabric API
+import net\.fabricmc\.fabric\.api\.client\.rendering\.v1\.HudRenderCallback; => 
+HudRenderCallback\.EVENT\.register\( => com.minemenu.compat.HudHook.register(
+net\.fabricmc\.fabric\.api\.client\.rendering\.v1\.world\.WorldRenderEvents => net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
+\bWorldRenderEvents\. => LevelRenderEvents.
+Screens\.getButtons\( => Screens.getWidgets(
+ScreenEvents\.afterRender\( => ScreenEvents.afterExtract(
+ServerEntityWorldChangeEvents\.AFTER_PLAYER_CHANGE_WORLD => ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL
+# lightmap
+import net\.minecraft\.client\.renderer\.LightTexture; => import net.minecraft.client.renderer.LightmapRenderStateExtractor;
+@Mixin\(LightTexture\.class\) => @Mixin(LightmapRenderStateExtractor.class)
+method = "updateLightTexture" => method = "extract"
+# Morph render is a stub here
+import net\.minecraft\.client\.renderer\.MultiBufferSource; => 
+MultiBufferSource consumers => Object consumers
+# entities, tags, randomness
+\bEntityType\.([A-Z][A-Z0-9_]+)\b => net.minecraft.world.entity.EntityTypes.$1
+\.getTags\(\) => .entityTags()
+\b(world|serverWorld|client\.level)\.random\b => $1.getRandom()
+(\w+)\.invulnerableTime = (\w+); => $1.setInvulnerableTime($2);
+BlockTags\.(COAL_ORES|DIAMOND_ORES|EMERALD_ORES|LAPIS_ORES|REDSTONE_ORES)\b => net.minecraft.tags.BlockItemTags.$1.block()
+ItemTags\.FLOWERS\b => net.minecraft.tags.BlockItemTags.FLOWERS.item()
+SpawnEggItem egg = SpawnEggItem\.byId\(type\); => var egg = SpawnEggItem.byId(type);
+new ItemStack\(egg != null \? egg : Items\.SPAWNER\) => egg.map(ItemStack::new).orElseGet(() -> new ItemStack(Items.SPAWNER))
+isValidBonemealTarget\((\w+), (\w+), (\w+)\) => isValidBonemealTarget($1, $2, $3, net.minecraft.world.level.block.BonemealSource.INTERACTION)
+performBonemeal\(([^;]*?)\); => performBonemeal($1, net.minecraft.world.level.block.BonemealSource.INTERACTION);
+player\.drop\((\w+), false(, false)?\) => player.drop($1, false, net.minecraft.util.Prediction.SERVER_ONLY)
+placeItemBackInInventory\(([^;]*)\); => placeItemBackInInventory($1, net.minecraft.util.Prediction.SERVER_ONLY);
+player\.swing\(hand\); => player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+\.assemble\((new net\.minecraft\.world\.item\.crafting\.SingleRecipeInput\(stack\)), world\.registryAccess\(\)\) => .assemble($1)
+world\.getEntities\(null, => world.getEntities((Entity) null,
+cachedConstantTooltip\(withImpact\(key, tooltip\)\), current, setter\) => cachedConstantTooltip(withImpact(key, tooltip)), current, setter::accept)
+# ChunkPos is a record
+\.getPos\(\)\.([xz])\b(?!\() => .getPos().$1()
+\.chunkPosition\(\)\.([xz])\b(?!\() => .chunkPosition().$1()
+(int c[xz] = )(\w+)\.([xz])\b(?!\() => $1$2.$3()
+(c[xz] <= )(\w+)\.([xz])\b(?!\() => $1$2.$3()
+new ChunkPos\((\w+)\) => ChunkPos.containing($1)
+ChunkPos\.asLong\( => ChunkPos.pack(
+world\.getChunkSource\(\)\.randomState\(\), world\.getStructureManager\(\), => world.getChunkSource().randomState().createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), world.getChunkSource().randomState(), world.getServer().getStructureTemplateManager(),
+# day time and weather go through world clocks
+(?<![\w.])([\w.]+?(?:\(\))?)\.getDayTime\(\) => com.minemenu.compat.WorldTime.get($1)
+(?<![\w.])([\w.]+?(?:\(\))?)\.setDayTime\( => com.minemenu.compat.WorldTime.set($1, 
+(?<![\w.])([\w.]+?(?:\(\))?)\.setWeatherParameters\( => com.minemenu.compat.WorldTime.weather($1, 
+public VertexConsumer setUv2\(int u, int v\) \{ => public VertexConsumer setUv3(float u, float v) { inner.setUv3(u, v); return this; } @Override public VertexConsumer setUv2(int u, int v) {
+# --- tests ---
+GLFW\.GLFW_RELEASE => 0
+InputConstants\.KEY_RIGHT_BRACKET => InputConstants.KEY_RBRACKET
+InputConstants\.KEY_LEFT_BRACKET => InputConstants.KEY_LBRACKET
+c\.getMainRenderTarget\(\) => c.gameRenderer.mainRenderTarget()
+c\.resizeDisplay\(\) => c.framebufferSizeChanged()
+c\.getWindow\(\)\.toggleFullScreen\(\) => c.getWindow().setFullscreen(!c.options.fullscreen().get())
+c\.options\.hideGui = true; => if (!c.gui.hud.isHidden()) c.gui.hud.toggle();
+c\.levelRenderer\.getSectionStatistics\(\) => "-"
+new net\.minecraft\.client\.input\.CharacterEvent\((\w+), 0\) => new net.minecraft.client.input.CharacterEvent($1)
+new LevelSettings\("clienttest", GameType\.CREATIVE, false, Difficulty\.NORMAL, true, new GameRules\([^)]*\), => new LevelSettings("clienttest", GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true,
+BlockState;getRenderType\(\)Lnet/minecraft/world/level/block/RenderShape; => BlockState;getRenderShape()Lnet/minecraft/world/level/block/RenderShape;
+
+public static final String FORMAT = "glfw"; => public static final String FORMAT = "sdl";
+private void mineboost\$move\(long window, double x, double y, CallbackInfo ci\) => private void mineboost\$move(CallbackInfo ci)
+(double x, double y, double z,)(\s*CallbackInfoReturnable<Boolean> cir\)) => $1 float partialTicks,$2
+(ModelFeatureRenderer\.CrumblingOverlay crumbling,)( CallbackInfoReturnable<S> cir\)) => $1 boolean extra,$2
+net/minecraft/client/renderer/state/CameraRenderState; => net/minecraft/client/renderer/state/level/CameraRenderState;

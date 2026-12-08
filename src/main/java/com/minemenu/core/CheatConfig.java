@@ -35,8 +35,10 @@ public final class CheatConfig {
     public int configVersion = CURRENT_VERSION;
     public List<String> enabled = new ArrayList<>();
     public List<String> favorites = new ArrayList<>();
-    /** "feature:FLY" or "action:DAY" -> GLFW key code. */
+    /** "feature:FLY" or "action:DAY" -> key code (GLFW on Minecraft 1.21, SDL on 26.x: see keyCodes). */
     public Map<String, Integer> keys = new HashMap<>();
+    /** Which key codes {@link #keys} and the macros use; files from before this field are "glfw". */
+    public String keyCodes = "glfw";
     public Map<String, Double> settings = new HashMap<>();
     /** Text settings: morph mob, lucky block, magnet filter... */
     public Map<String, String> texts = new HashMap<>();
@@ -113,6 +115,14 @@ public final class CheatConfig {
         if (mobPresets == null) mobPresets = new ArrayList<>();
         if (theme == null) theme = "dark";
         if (lastSeenVersion == null) lastSeenVersion = "";
+        if (!com.minemenu.compat.KeyCodes.FORMAT.equals(keyCodes)) {
+            // Saved on the other Minecraft family (1.21 <-> 26.x): same keys, other codes.
+            String from = keyCodes;
+            keys.replaceAll((id, key) -> com.minemenu.compat.KeyCodes.convert(key, from));
+            keys.values().removeIf(key -> key == -1);
+            for (Macro macro : macros) macro.key = com.minemenu.compat.KeyCodes.convert(macro.key, from);
+            keyCodes = com.minemenu.compat.KeyCodes.FORMAT;
+        }
         configVersion = CURRENT_VERSION;
     }
 

@@ -27,6 +27,15 @@ class FullSuite extends XrayTests {
 
     @Override
     protected void build() {
+        // Saved keys move between Minecraft 1.21 (GLFW codes) and 26.x (SDL codes): G stays G, F6 stays F6.
+        step(1, c -> {
+            boolean sdl = com.minemenu.compat.KeyCodes.FORMAT.equals("sdl");
+            String other = sdl ? "glfw" : "sdl";
+            check("Saved keys: a config from the other Minecraft family keeps its keys",
+                    com.minemenu.compat.KeyCodes.convert(sdl ? 71 : 10, other) == org.lwjgl.glfw.GLFW.GLFW_KEY_G
+                            && com.minemenu.compat.KeyCodes.convert(sdl ? 295 : 63, other) == org.lwjgl.glfw.GLFW.GLFW_KEY_F6
+                            && com.minemenu.compat.KeyCodes.convert(-1, other) == -1);
+        });
         buildPlayer();
         buildWorld();
         build35();

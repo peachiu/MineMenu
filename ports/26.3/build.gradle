@@ -31,8 +31,9 @@ def mojmap = new File(base1211, 'build/mojmap')
 // overrides/removed.txt (left out).
 def overridden = { File dir -> dir.exists() ? fileTree(dir) { exclude '.keep' }.files.collect { dir.toPath().relativize(it.toPath()).toString().replace('\\', '/') } as Set : [] as Set }
 def removed = file('overrides/removed.txt').exists() ? file('overrides/removed.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') } as Set : [] as Set
-WholeFileRewrite.rules = file('rewrite.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') && it.contains(' => ') }
-        .collect { def parts = it.split(' => ', 2); [java.util.regex.Pattern.compile(parts[0]), parts[1]] }
+// A rule ending in " =>" (nothing after it) deletes what it matches.
+WholeFileRewrite.rules = file('rewrite.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') && (it.contains(' => ') || it.endsWith(' =>')) }
+        .collect { def parts = it.endsWith(' =>') ? [it[0..-4], ''] : it.split(' => ', 2); [java.util.regex.Pattern.compile(parts[0]), parts[1]] }
 
 def mergeSources = { String name, List<String> only, List<String> leaveOut, File overrides ->
     tasks.register(name, Sync) {
