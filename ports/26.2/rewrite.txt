@@ -1,0 +1,16 @@
+# Regex rules (Java) applied to whole files of the 26.3 port sources: "pattern => replacement"
+# Each rule undoes a 26.3 change (see ../26.3/rewrite.txt).
+InputConstants\.Type\.KEYBOARD => InputConstants.Type.KEYSYM
+\.keycode\(\) => .scancode()
+java\.util\.Optional\.ofNullable\(client\.getWindow\(\)\.getActiveVideoMode\(\)\)\.map\(m -> \(int\) m\.getRefreshRate\(\)\)\.orElse\(0\) => client.getWindow().getRefreshRate()
+com\.mojang\.blaze3d\.Blaze3D\.openPath\( => net.minecraft.util.Util.getPlatform().openPath(
+(\w+)\.setInvulnerableTime\((\w+)\); => $1.invulnerableTime = $2;
+, net\.minecraft\.world\.level\.block\.BonemealSource\.INTERACTION\) => )
+, net\.minecraft\.util\.Prediction\.SERVER_ONLY\) => )
+player\.swing\(hand, net\.minecraft\.world\.item\.component\.SwingAnimation\.DEFAULT, false\); => player.swing(hand);
+world\.getServer\(\)\.getStructureTemplateManager\(\) => world.getServer().getStructureManager()
+public VertexConsumer setUv3\(float u, float v\) \{ inner\.setUv3\(u, v\); return this; \} @Override  => 
+world\.getChunkSource\(\)\.randomState\(\)\.createClimateSampler\(net\.minecraft\.world\.level\.levelgen\.densityfunction\.SamplerContext\.EMPTY_UNCACHED\), =>
+c\.getWindow\(\)\.setFullscreen\(!c\.options\.fullscreen\(\)\.get\(\)\) => c.getWindow().toggleFullScreen()
+@Inject\(method = \{"render", "renderOit"\} => @Inject(method = "render"
+(mineboost\$limitDistance\(E entity, Frustum frustum, double x, double y, double z), float partialTicks, => $1,

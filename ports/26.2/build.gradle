@@ -1,0 +1,218 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+// MineMeBoostXray for Minecraft 26.x before 26.3 (see gradle.properties): the next newer port (base_port) plus this\n// version's changes. The version and shader pack name come from the main
+// build (minemeboost/gradle.properties).
+def mainProps = new Properties()
+file('../../minemeboost/gradle.properties').withInputStream { mainProps.load(it) }
+ext.mod_version = mainProps.getProperty('mod_version')
+ext.shader_pack = mainProps.getProperty('shader_pack')
+version = project.mod_version + "+mc" + (project.findProperty("jar_mc") ?: project.minecraft_version)
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+def root = file('../..')
+def baseDir = file('../' + project.base_port)
+
+// 1) The next newer port's merged sources (already in Mojang's names, with its own changes), made by that port's build.
+def java25Home = (project.findProperty('java25Home') ?: System.getenv('JAVA_HOME_25_X64') ?: '/usr/lib/jvm/java-25-openjdk-amd64').toString()
+def java21Home = (project.findProperty('java21Home') ?: System.getenv('JAVA_HOME_21_X64') ?: '/usr/lib/jvm/java-21-openjdk-amd64').toString()
+tasks.register('mojmapBase', Exec) {
+    workingDir baseDir
+    commandLine './gradlew', '-q', 'mergeJava', 'mergeClienttest', 'mergeModmenuStub', 'mergeResources', '-Pjava21Home=' + java21Home, '-Pjava25Home=' + java25Home
+    environment 'JAVA_HOME', java25Home
+    outputs.upToDateWhen { false }
+}
+def merged = { String name -> new File(baseDir, 'build/merged/' + name) }
+
+// 2) This version's changes on top: rewrite.txt (regex rules on whole files), overrides/ (replaced or new files),
+// overrides/removed.txt (left out).
+def overridden = { File dir -> dir.exists() ? fileTree(dir) { exclude '.keep' }.files.collect { dir.toPath().relativize(it.toPath()).toString().replace('\\', '/') } as Set : [] as Set }
+def removed = file('overrides/removed.txt').exists() ? file('overrides/removed.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') } as Set : [] as Set
+// A rule ending in " =>" (nothing after it) deletes what it matches.
+WholeFileRewrite.rules = file('rewrite.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') && (it.contains(' => ') || it.endsWith(' =>')) }
+        .collect { def parts = it.endsWith(' =>') ? [it[0..-4], ''] : it.split(' => ', 2); [java.util.regex.Pattern.compile(parts[0]), parts[1]] }
+
+def mergeSources = { String name, File overrides ->
+    tasks.register(name, Sync) {
+        dependsOn 'mojmapBase'
+        def skip = overridden(overrides) + removed
+        inputs.file(file('rewrite.txt'))
+        from(merged(name)) {
+            exclude { e -> skip.contains(e.relativePath.pathString) }
+            filesMatching('**/*.java') { filter(WholeFileRewrite) }
+        }
+        from(overrides) { exclude '.keep' }
+        into layout.buildDirectory.dir("merged/" + name)
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        inputs.file(file('overrides/removed.txt')).optional()
+    }
+}
+mergeSources('mergeJava', file('overrides/java'))
+mergeSources('mergeClienttest', file('overrides/clienttest'))
+mergeSources('mergeModmenuStub', file('overrides/modmenuStub'))
+tasks.register('mergeResources', Sync) {
+    dependsOn 'mojmapBase'
+    from(merged('mergeResources')) { exclude { e -> overridden(file('overrides/resources')).contains(e.relativePath.pathString) } }
+    from(file('overrides/resources')) { exclude '.keep' }
+    into layout.buildDirectory.dir("merged/mergeResources")
+}
+
+repositories {
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+sourceSets {
+    main {
+        java { srcDirs = [layout.buildDirectory.dir("merged/mergeJava")] }
+        resources { srcDirs = [] }
+    }
+    modmenuStub {
+        java { srcDirs = [layout.buildDirectory.dir("merged/mergeModmenuStub")] }
+        compileClasspath += configurations.compileClasspath
+    }
+}
+sourceSets.main.compileClasspath += sourceSets.modmenuStub.output
+compileJava.dependsOn 'mergeJava'
+compileModmenuStubJava.dependsOn 'mergeModmenuStub'
+
+def shaderOut = layout.buildDirectory.dir("generated/shaderpack")
+tasks.register('zipShaderPack', Zip) {
+    from(new File(root, 'shaderpack/mine-shader')) { include 'shaders/**' }
+    archiveFileName = project.shader_pack + ".zip"
+    destinationDirectory = shaderOut.map { it.dir("assets/minemeboost/shaderpacks") }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    doFirst { delete(fileTree(destinationDirectory)) }
+}
+
+processResources {
+    dependsOn 'zipShaderPack', 'mergeResources'
+    from(shaderOut)
+    from(layout.buildDirectory.dir("merged/mergeResources")) {
+        exclude { e -> e.name == 'fabric.mod.json' }
+    }
+    from(new File(root, 'minemeboost/src/main/resources/fabric.mod.json'))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    filesMatching("assets/minemeboost/shaderpack.txt") { expand "shader_pack": project.shader_pack }
+    // 1.21.9+ key category labels are "key.category.NAME.keys": copy them from the old "key.categories.NAME".
+    filesMatching('assets/*/lang/*.json') {
+        filter { String line ->
+            def m = line =~ /^(\s*)"key\.categories\.(\w+)": (.*?),?\s*$/
+            m.matches() ? line + "\n" + m.group(1) + '"key.category.' + m.group(2) + '.keys": ' + m.group(3) + ',' : line
+        }
+    }
+    inputs.property "version", project.version
+    inputs.property "minecraft_range", project.minecraft_range
+    filteringCharset "UTF-8"
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version, "minecraft_version": project.minecraft_version,
+                "minecraft_range": project.minecraft_range, "loader_version": project.loader_version
+        // Minecraft 26.x runs on Java 25.
+        filter { it.replace('"java": ">=21"', '"java": ">=25"') }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 25; it.options.compilerArgs += ["-Xmaxerrs", "100000"] }
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+class WholeFileRewrite extends FilterReader {
+    static List rules = []
+
+    WholeFileRewrite(Reader input) {
+        super(new StringReader(rewriteAll(input.text)))
+    }
+
+    static String rewriteAll(String text) {
+        rules.inject(text) { String acc, rule -> rule[0].matcher(acc).replaceAll(rule[1]) }
+    }
+}
+
+// In-game tests (same suites as minemeboost/): ./gradlew runClientTests -Psuite=quick|full|xray|... [-PextraMods=dir] [-PrunExtra=dir]
+// -PmodJars=dir: test built jars (mod + clienttest) from dir on another Minecraft (-Pminecraft_version=... -Pfabric_version=...).
+sourceSets {
+    clienttest {
+        java { srcDirs = [layout.buildDirectory.dir("merged/mergeClienttest")] }
+        resources { srcDirs = [new File(root, 'minemeboost/src/clienttest/resources')] }
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+compileClienttestJava.dependsOn 'mergeClienttest'
+
+def clientTestSuite = (project.findProperty("suite") ?: "quick").toString()
+def clientTestRunDir = file("build/clienttest-run-" + clientTestSuite)
+
+tasks.register("clienttestJar", Jar) {
+    from sourceSets.clienttest.output
+    archiveClassifier = "clienttest"
+    destinationDirectory = layout.buildDirectory.dir("clienttest")
+}
+
+tasks.register("runClientTests", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    if (project.hasProperty("modJars")) {
+        mods.from(fileTree(project.property("modJars")) { include "*.jar" })
+    } else {
+        dependsOn jar, tasks.clienttestJar
+        mods.from(jar.archiveFile)
+        mods.from(tasks.clienttestJar.archiveFile)
+    }
+    mods.from(configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${project.fabric_version}")).setTransitive(false))
+    if (project.hasProperty("extraMods")) {
+        mods.from(fileTree(project.property("extraMods")) { include "*.jar" })
+    }
+    jvmArgs.add("-Xmx2G")
+    jvmArgs.add("-Dminemeboost.clienttest.suite=" + clientTestSuite)
+    jvmArgs.add("-Dminemeboost.clienttest.minutes=" + (project.findProperty("minutes") ?: "15"))
+    runDir = clientTestRunDir
+    useXVFB = (project.findProperty("xvfb") ?: "true") != "false"
+    outputs.upToDateWhen { false }
+    doFirst {
+        delete fileTree(clientTestRunDir) { include "saves/**", "screenshots/**", "clienttest/**", "config/**" }
+        copy {
+            from new File(root, 'minemeboost/src/clienttest/run')
+            into clientTestRunDir
+        }
+        if (project.hasProperty("runExtra")) {
+            copy {
+                from project.property("runExtra")
+                into clientTestRunDir
+            }
+        }
+    }
+    finalizedBy "checkClientTests"
+}
+
+tasks.register("checkClientTests") {
+    doLast {
+        def results = new File(clientTestRunDir, "clienttest/results-${clientTestSuite}.txt")
+        if (!results.exists()) {
+            throw new GradleException("No results: the game didn't finish the '${clientTestSuite}' suite (see ${clientTestRunDir}/logs/latest.log)")
+        }
+        def lines = results.readLines()
+        def failed = lines.findAll { it.startsWith("FAIL") || it.startsWith("ERROR") }
+        println "In-game tests (${clientTestSuite}): ${lines.count { it.startsWith('PASS') }} passed, ${failed.size()} failed"
+        failed.each { println "  " + it }
+        if (!failed.isEmpty()) {
+            throw new GradleException("${failed.size()} in-game check(s) failed, see ${results}")
+        }
+    }
+}
+
+// Testing built jars on another Minecraft version: nothing is compiled.
+if (project.hasProperty('modJars')) {
+    afterEvaluate {
+        sourceSets.each { it.java.srcDirs = [] }
+        ['mojmapBase', 'mergeJava', 'mergeClienttest', 'mergeModmenuStub', 'mergeResources'].each { tasks.named(it) { enabled = false } }
+    }
+}

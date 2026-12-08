@@ -1,0 +1,18 @@
+# Regex rules (Java) applied to whole files of the 26.2 port sources: "pattern => replacement"
+# Each rule undoes a 26.2/26.3 change (see ../26.3/rewrite.txt).
+if \(!c\.gui\.hud\.isHidden\(\)\) c\.gui\.hud\.toggle\(\); => c.options.hideGui = true;
+\.gui\.setScreen\( => .setScreen(
+\.gui\.screen\(\) => .screen
+\.gui\.toastManager\(\) => .getToastManager()
+\.gui\.hud\.getChat\(\) => .gui.getChat()
+\.gui\.hud\.isHidden\(\) => .options.hideGui
+\.mainCamera\(\) => .getMainCamera()
+\.levelExtractor\.allChanged\(\) => .levelRenderer.allChanged()
+net\.minecraft\.world\.entity\.EntityTypes\.([A-Z]) => EntityType.$1
+net\.minecraft\.tags\.BlockItemTags\.(\w+)\.block\(\) => net.minecraft.tags.BlockTags.$1
+net\.minecraft\.tags\.BlockItemTags\.(\w+)\.item\(\) => net.minecraft.tags.ItemTags.$1
+c\.gameRenderer\.mainRenderTarget\(\) => c.getMainRenderTarget()
+c\.framebufferSizeChanged\(\) => c.resizeGui()
+@ModifyArg\(method = "invalidateCompiledGeometry" => @ModifyArg(method = "allChanged"
+(SectionCompiler;<init>\(ZZLnet/minecraft/client/renderer/block/BlockStateModelSet;Lnet/minecraft/client/renderer/block/FluidStateModelSet;Lnet/minecraft/client/color/block/BlockColors;)\)V => $1Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;)V
+(net\.minecraft\.client\.renderer\.feature\.ModelFeatureRenderer\.CrumblingOverlay crumbling), boolean extra, => $1,

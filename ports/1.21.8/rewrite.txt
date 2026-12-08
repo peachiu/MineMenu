@@ -19,3 +19,4 @@ import net\.minecraft\.client\.render\.command\.OrderedRenderCommandQueue; => im
 \bOrderedRenderCommandQueue queue\b => VertexConsumerProvider queue
 Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;\)V => Lnet/minecraft/client/render/VertexConsumerProvider;I)V
 Lnet/minecraft/client/render/command/OrderedRenderCommandQueue; => Lnet/minecraft/client/render/VertexConsumerProvider;
+public List<String> getMixins\(\) \{\s*return null; => public List<String> getMixins() { return getClass().getName().startsWith("com.minexray.") ? List.of("SharedKeysMixin") : null;
