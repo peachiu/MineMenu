@@ -1,0 +1,1 @@
+# Files left out on this version (paths like com/minemenu/Foo.java).

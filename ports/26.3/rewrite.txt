@@ -28,7 +28,7 @@ getInstance\(\)\.screen\b => getInstance().gui.screen()
 
 # GLFW -> SDL3 (26.1): key codes are SDL scancodes now (InputConstants)
 import org\.lwjgl\.glfw\.GLFW; => import com.mojang.blaze3d.platform.InputConstants;
-GLFW\.GLFW_KEY_UNKNOWN => -1
+GLFW\.GLFW_KEY_UNKNOWN => 0
 GLFW\.GLFW_KEY_KP_ENTER => InputConstants.KEY_NUMPADENTER
 GLFW\.GLFW_KEY_ENTER => InputConstants.KEY_RETURN
 GLFW\.GLFW_KEY_RIGHT_SHIFT => InputConstants.KEY_RSHIFT
@@ -119,3 +119,4 @@ private void mineboost\$move\(long window, double x, double y, CallbackInfo ci\)
 (double x, double y, double z,)(\s*CallbackInfoReturnable<Boolean> cir\)) => $1 float partialTicks,$2
 (ModelFeatureRenderer\.CrumblingOverlay crumbling,)( CallbackInfoReturnable<S> cir\)) => $1 boolean extra,$2
 net/minecraft/client/renderer/state/CameraRenderState; => net/minecraft/client/renderer/state/level/CameraRenderState;
+(pressKey|rawKey)\(c, -1, 35 => $1(c, 0, 35
