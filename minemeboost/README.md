@@ -84,11 +84,20 @@ MineMenu's hacks work in your own worlds: singleplayer, and a world you open to 
 
 **Easiest (new in 7.0): the modpack.** On the [Releases page](https://github.com/peachiu/MineMenu/releases), download `MineMeBoostXray-<version>-Modpack.mrpack` and import it in the **Modrinth App** (+ → Import) or **Prism Launcher** (Add Instance → Import). It sets up Minecraft 1.21.1 with Fabric, MineMeBoostXray, Sodium, Iris, Lithium, other FPS mods, our own shader pack **mine-shader** (new in 8.0) and 5 light shader packs. See [modpack/README.md](../modpack/README.md).
 
-**Or just the mod:**
+**Or just the mod:** pick the jar for your Minecraft version.
 
-1. Install the [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft **1.21.1**.
-2. Download [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.1 and put it in your `.minecraft/mods` folder.
-3. Download `MineMeBoostXray-8.0.0-beta.1736.jar` from the [Releases page](https://github.com/peachiu/MineMenu/releases) and put it in the same `mods` folder.
+| Your Minecraft | Jar on the Releases page | Fabric API |
+|---|---|---|
+| 1.21 or 1.21.1 | `MineMeBoostXray-<version>.jar` | for 1.21 / 1.21.1 |
+| 1.21.11 | `MineMeBoostXray-<version>+mc1.21.11.jar` | for 1.21.11 |
+
+Versions in between (1.21.2–1.21.10) and 26.x are being made; each gets its own jar when it's ready and tested.
+On 1.21.11 a few features aren't there yet: Render Scale + Sharpen, Impostors, Morph's mob body (Morph still gives the
+mob's abilities) and Classic X-Ray's see-through blocks (hidden blocks are still removed).
+
+1. Install the [Fabric Loader](https://fabricmc.net/use/installer/) for your Minecraft version.
+2. Download [Fabric API](https://modrinth.com/mod/fabric-api) for that version and put it in your `.minecraft/mods` folder.
+3. Download the MineMeBoostXray jar for that version from the [Releases page](https://github.com/peachiu/MineMenu/releases) and put it in the same `mods` folder.
 4. **Remove `minemenu-*.jar`, `mineboost-*.jar` and older `minemeboost-*.jar`** if you have them. MineMeBoostXray already contains both, and Fabric will refuse to start with both installed.
 
 Your MineBoost settings (`config/mineboost.json`) carry over from 3.2 and 3.3. MineMenu's settings, favorites, keys and profiles are saved in `config/minemeboost/cheats.json`; **⚙ → Reset everything** makes a backup first.

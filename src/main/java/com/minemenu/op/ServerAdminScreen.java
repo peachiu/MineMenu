@@ -201,7 +201,7 @@ public class ServerAdminScreen extends Screen {
         for (int i = 0; i < percents.length; i++) {
             int p = percents[i];
             addDrawableChild(ButtonWidget.builder(Text.literal(p == 1 ? "1 " + Text.translatable("minemenu.admin.player").getString() : p + "%"),
-                    b -> run("gamerule playersSleepingPercentage " + p)).dimensions(left + 154 + i * 64, ry, 60, 20).build());
+                    b -> run("gamerule " + Rules.sleepPercentageCommand() + " " + p)).dimensions(left + 154 + i * 64, ry, 60, 20).build());
         }
     }
 

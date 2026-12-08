@@ -37,6 +37,11 @@ public final class Rules {
     private Rules() {
     }
 
+    /** The /gamerule name of "percentage of players that must sleep". */
+    public static String sleepPercentageCommand() {
+        return "playersSleepingPercentage";
+    }
+
     public static boolean get(MinecraftServer server, Rule rule) {
         return server.getGameRules().getBoolean(rule.key);
     }

@@ -26,7 +26,7 @@ public final class Rules {
 
         /** The name for /gamerule. */
         public String command() {
-            return (rule != null ? rule : GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER).getId().toString();
+            return (rule != null ? rule : GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER).toShortString();
         }
 
         /** The value for /gamerule to switch it on or off. */
@@ -37,6 +37,11 @@ public final class Rules {
     }
 
     private Rules() {
+    }
+
+    /** The /gamerule name of "percentage of players that must sleep". */
+    public static String sleepPercentageCommand() {
+        return GameRules.PLAYERS_SLEEPING_PERCENTAGE.toShortString();
     }
 
     private static GameRules rules(MinecraftServer server) {

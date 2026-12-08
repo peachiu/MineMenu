@@ -42,6 +42,9 @@ import java.util.Map;
  * normally. Off with Iris (shader packs draw entities their own way).
  */
 public final class Impostors {
+    /** False on Minecraft versions that don't have impostors yet (tests skip them there). */
+    public static final boolean ON_THIS_VERSION = true;
+
     private static final int SIZE = 64;   // pixels per side view
     private static final int VIEWS = 8;
     private static final int MAX_KINDS = 96;

@@ -7,6 +7,8 @@ import net.minecraft.client.MinecraftClient;
  * 1.21.1 picture-taking code doesn't fit; the option is greyed out and mobs are drawn normally. Same API.
  */
 public final class Impostors {
+    public static final boolean ON_THIS_VERSION = false;
+
     private Impostors() {
     }
 

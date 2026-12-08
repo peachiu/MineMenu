@@ -63,8 +63,8 @@ class FullSuite extends XrayTests {
             num2 = sharpness(c);
             shot(c, "cas_75_on.png");
             log.add(String.format("sharpen: edge contrast %.2f without, %.2f with CAS", num, num2));
-            check("Sharpen (CAS): shader loaded", Sharpen.available());
-            check("Sharpen (CAS): the picture at 75% gets sharper", num2 > num * 1.05);
+            checkIf(Sharpen.ON_THIS_VERSION, "Sharpen (CAS): shader loaded", Sharpen.available());
+            checkIf(Sharpen.ON_THIS_VERSION, "Sharpen (CAS): the picture at 75% gets sharper", num2 > num * 1.05);
             BoostConfig.get().renderScale = 100;
             BoostConfig.get().renderScaleSharpen = 50;
         });
@@ -100,13 +100,13 @@ class FullSuite extends XrayTests {
         step(5, c -> {
             shot(c, "impostors_on.png");
             log.add("impostors: " + Impostors.count() + " kinds photographed");
-            check("Impostors: far mobs got pictures (at least zombie, armored zombie and cow)", Impostors.count() >= 3);
+            checkIf(Impostors.ON_THIS_VERSION, "Impostors: far mobs got pictures (at least zombie, armored zombie and cow)", Impostors.count() >= 3);
             try { Impostors.savePictures(Path.of("clienttest", "impostors")); } catch (Exception e) { log.add("impostor pictures: " + e); }
         });
         step(5, c -> tp(0, 0, -20, 180, 5)); // walk up to them: within 24 blocks they're drawn normally again
         step(30, c -> shot(c, "impostors_near.png"));
         step(5, c -> { BoostConfig.get().impostorDistance = 0; clearMobs(); tp(0, 0, 0, 180, 0); });
-        step(20, c -> check("Impostors: turning it off frees the pictures", Impostors.count() == 0));
+        step(20, c -> checkIf(Impostors.ON_THIS_VERSION, "Impostors: turning it off frees the pictures", Impostors.count() == 0));
         // ===== 3.5: vanilla structures can be undone =====
         step(5, c -> { clearArea(); tp(0, 0, 0, 180, 40); run(() -> com.minemenu.build.VanillaStructures.place(host(), "minecraft:igloo", rel(0, 0, -12))); });
         step(20, c -> {

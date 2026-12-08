@@ -5,6 +5,7 @@ import com.minemenu.Feature;
 import com.minemenu.MineMenuClient;
 import com.minemenu.ServerCheats;
 import com.minemenu.Waypoints;
+import com.minemenu.compat.Rules;
 import com.minemenu.ui.MenuEntry;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
@@ -55,8 +56,8 @@ public final class OpCommands {
         TOGGLES.put(Feature.LONG_REACH, new Toggle(
                 List.of("attribute @s minecraft:player.block_interaction_range base set 10", "attribute @s minecraft:player.entity_interaction_range base set 8"),
                 List.of("attribute @s minecraft:player.block_interaction_range base set 4.5", "attribute @s minecraft:player.entity_interaction_range base set 3")));
-        TOGGLES.put(Feature.ALWAYS_DAY, new Toggle(List.of("time set day", "gamerule doDaylightCycle false"), List.of("gamerule doDaylightCycle true")));
-        TOGGLES.put(Feature.KEEP_INVENTORY, new Toggle(List.of("gamerule keepInventory true"), List.of("gamerule keepInventory false")));
+        TOGGLES.put(Feature.ALWAYS_DAY, new Toggle(List.of("time set day", rule(Rules.Rule.DAYLIGHT_CYCLE, false)), List.of(rule(Rules.Rule.DAYLIGHT_CYCLE, true))));
+        TOGGLES.put(Feature.KEEP_INVENTORY, new Toggle(List.of(rule(Rules.Rule.KEEP_INVENTORY, true)), List.of(rule(Rules.Rule.KEEP_INVENTORY, false))));
         TOGGLES.put(Feature.PEACE_MODE, new Toggle(List.of("difficulty peaceful"), List.of("difficulty normal")));
         TOGGLES.put(Feature.FREEZE_WORLD, new Toggle(List.of("tick freeze"), List.of("tick unfreeze")));
     }
@@ -184,7 +185,7 @@ public final class OpCommands {
 
     /** Stopping time (speed 0) and normal days are possible by command; other day speeds aren't. */
     public static void setDaySpeed(MinecraftClient client, int speed) {
-        send(client, List.of("gamerule doDaylightCycle " + (speed != 0)));
+        send(client, List.of(rule(Rules.Rule.DAYLIGHT_CYCLE, speed != 0)));
     }
 
     // ------------------------------------------------------------------
@@ -307,5 +308,10 @@ public final class OpCommands {
             }
         }
         Waypoints.setHereClient(client, slot, "Home");
+    }
+
+    /** A /gamerule command with this Minecraft version's rule name (they were renamed in 1.21.11). */
+    private static String rule(Rules.Rule rule, boolean on) {
+        return "gamerule " + rule.command() + " " + rule.commandValue(on);
     }
 }

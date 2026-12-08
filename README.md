@@ -11,6 +11,8 @@ A **singleplayer-only** fun menu for **Minecraft Java 1.21.1** (Fabric), in **En
 > - **[MineMeBoost](minemeboost/README.md)**: MineMenu and MineBoost in one mod, with MineMenu and MineBoost tabs on Right Shift.
 >
 > Each has its own jar on the [Releases page](https://github.com/peachiu/MineMenu/releases). Install only one of the three.
+>
+> **Minecraft 1.21.11:** MineMeBoostXray (8.0.0-beta.1737 and newer) also has a jar for 1.21.11 (`…+mc1.21.11.jar`). See [which jar for which Minecraft](minemeboost/README.md#install).
 
 ## Install
 

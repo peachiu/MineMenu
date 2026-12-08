@@ -20,6 +20,9 @@ import net.minecraft.util.Identifier;
  * If the shader failed to load (or Sharpen is Off), the plain copy is used.
  */
 public final class Sharpen {
+    /** False on Minecraft versions that don't have Render Scale / Sharpen yet (tests skip them there). */
+    public static final boolean ON_THIS_VERSION = true;
+
     private static ShaderProgram program;
 
     private Sharpen() {

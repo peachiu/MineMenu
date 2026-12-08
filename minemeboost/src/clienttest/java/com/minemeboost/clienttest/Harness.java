@@ -117,6 +117,8 @@ public abstract class Harness {
     /** Ends the current step's wait early (for loops of "wait until" steps). */
     protected void skipWait() { wait = 0; }
     protected void check(String name, boolean ok) { log.add((ok ? "PASS " : "FAIL ") + name); }
+    /** A check for a feature this Minecraft version may not have yet: logged as SKIP there (not a failure). */
+    protected void checkIf(boolean onThisVersion, String name, boolean ok) { if (onThisVersion) check(name, ok); else log.add("SKIP " + name + " (not on this Minecraft version yet)"); }
     protected double maxY = Double.NaN;
     protected boolean watchClimb;
 

@@ -140,7 +140,29 @@ public final class ShaderTuner {
         if (installed) return;
         installed = true;
         WorldRenderEvents.END.register(context -> onFrame());
+        // Iris is reloaded at the start of the next client tick, outside world rendering: on Minecraft 1.21.11 the
+        // world-render END event comes before Iris finishes its frame, and reloading there crashed the game.
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.START_CLIENT_TICK.register(ShaderTuner::reloadIfPending);
         HudRenderCallback.EVENT.register((context, tick) -> drawStatus(context));
+    }
+
+    private static volatile boolean reloadPending;
+
+    /** Apply the changed Iris settings (pack, on/off, options file) at the start of the next client tick. */
+    private static void requestReload() {
+        reloadPending = true;
+    }
+
+    private static void reloadIfPending(MinecraftClient client) {
+        if (!reloadPending) return;
+        reloadPending = false;
+        try {
+            Iris.reload(client);
+            client.worldRenderer.reload();
+        } catch (Exception e) {
+            client.inGameHud.getChatHud().addMessage(Text.translatable("minemeboost.shader_tune.failed", e.toString()).formatted(Formatting.RED));
+            if (running) cancel(client);
+        }
     }
 
     /** targetFps: one of {@link #TARGETS}; 0 = automatic. */
@@ -191,7 +213,7 @@ public final class ShaderTuner {
             else Files.writeString(options, savedOptions);
             if (savedPack != null) Iris.setPack(savedPack);
             Iris.setEnabled(savedEnabled);
-            Iris.reload(client);
+            requestReload();
         } catch (Exception ignored) {
             // Best effort: the options file is back either way.
         }
@@ -276,8 +298,7 @@ public final class ShaderTuner {
             status = finalCheck ? "minemeboost.shader_tune.step.final" : "minemeboost.shader_tune.step.feature";
             writeOptions(finalCheck ? current : candidate);
         }
-        Iris.reload(client);
-        client.worldRenderer.reload();
+        requestReload();
     }
 
     private static void record(MinecraftClient client, double avg, double low) throws Exception {
@@ -363,8 +384,7 @@ public final class ShaderTuner {
             current = new LinkedHashMap<>(profileOptions.get(baseProfile));
             added.clear();
             writeOptions(current);
-            Iris.reload(client);
-            client.worldRenderer.reload();
+            requestReload();
             Run base = profileRuns.get(Arrays.asList(PROFILES).indexOf(baseProfile));
             avg = base.avg();
             low = base.low();

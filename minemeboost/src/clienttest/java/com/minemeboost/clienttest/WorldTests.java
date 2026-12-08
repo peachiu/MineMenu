@@ -127,7 +127,7 @@ abstract class WorldTests extends PlayerTests {
         // ===== Build =====
         step(5, c -> run(() -> { for (BlockPos q : BlockPos.iterate(rel(-2, 0, -6), rel(2, 4, -4))) sw().setBlockState(q, Blocks.BRICKS.getDefaultState()); sw().setBlockState(rel(0, 0, -5), Blocks.CHEST.getDefaultState()); }));
         step(5, c -> { tp(0, 0, 0, 180, 0); run(() -> { com.minemenu.build.Selection.set(1, rel(-2, 0, -6), host()); com.minemenu.build.Selection.set(2, rel(2, 4, -4), host()); }); action(ServerCheats.Action.COPY); });
-        step(5, c -> { action(ServerCheats.Action.PASTE_PREVIEW); tp(10, 0, 0, 180, 20); });
+        step(5, c -> { action(ServerCheats.Action.PASTE_PREVIEW); tp(10, 0, 0, 180, 45); }); // 45°: the ground is ~2.3 blocks away, inside block reach (at 20° it was 4.7, out of reach)
         step(20, c -> { check("Paste preview: anchor follows where you look", Clipboard.previewing && Clipboard.anchor != null); shot(c, "paste_preview.png"); action(ServerCheats.Action.ROTATE); });
         step(5, c -> action(ServerCheats.Action.PASTE_CONFIRM));
         step(20, c -> { check("Paste (rotated): bricks placed", srv(() -> sw().getBlockState(Clipboard.anchor.up(2)).isOf(Blocks.BRICKS) || !sw().getBlockState(Clipboard.anchor.up(1)).isAir())); shot(c, "pasted.png"); });

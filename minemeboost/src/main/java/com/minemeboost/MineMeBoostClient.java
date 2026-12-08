@@ -41,7 +41,7 @@ public class MineMeBoostClient implements ClientModInitializer {
         com.mineboost.tools.BoostToolsScreen.extraTooltip = net.minecraft.text.Text.translatable("minemeboost.shader_tune.start_tip");
         com.mineboost.tools.BoostToolsScreen.extraScreen = ShaderTuneScreen::new;
         ShaderTuner.init();
-        com.minemenu.ui.WhatsNewScreen.VERSION = "8.0.0-beta.1736";
+        com.minemenu.ui.WhatsNewScreen.VERSION = "8.0.0-beta.1737";
         com.minemenu.ui.WhatsNewScreen.LINES = java.util.List.of("minexray.whats_new.title", "", "minexray.whats_new.keys", "", "minexray.whats_new.tune", "", "minexray.whats_new.shader", "",
                 "minexray.whats_new.modpack", "", "minexray.whats_new.admin");
     }
