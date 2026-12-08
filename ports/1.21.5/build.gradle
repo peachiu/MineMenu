@@ -1,0 +1,173 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+}
+
+// MineMeBoostXray for an in-between Minecraft version: the base version's code with this folder's changes on top
+// (see gradle.properties).
+// The version and shader pack name always come from the main build (minemeboost/gradle.properties).
+def mainProps = new Properties()
+file('../../minemeboost/gradle.properties').withInputStream { mainProps.load(it) }
+ext.mod_version = mainProps.getProperty('mod_version')
+ext.shader_pack = mainProps.getProperty('shader_pack')
+version = project.mod_version + "+mc" + (project.findProperty("jar_mc") ?: project.minecraft_version)
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+def root = file('../..')
+// The shared code with the changes of base_chain and this folder on top (see ../chain.gradle).
+apply from: '../chain.gradle'
+
+repositories {
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+sourceSets {
+    main {
+        java { srcDirs = [layout.buildDirectory.dir("merged/mergeJava")] }
+        resources { srcDirs = [] }
+    }
+    modmenuStub {
+        java { srcDirs = [new File(root, 'minemeboost/src/modmenuStub/java')] }
+        compileClasspath += configurations.compileClasspath
+    }
+}
+sourceSets.main.compileClasspath += sourceSets.modmenuStub.output
+compileJava.dependsOn 'mergeJava'
+
+
+// Mixin targets: remapped in the classes by Loom (the mixin configs come from the shared resources, so the old
+// annotation processor wouldn't see them and no refmap would be made).
+loom {
+    mixin { useLegacyMixinAp = false }
+}
+
+def shaderOut = layout.buildDirectory.dir("generated/shaderpack")
+tasks.register('zipShaderPack', Zip) {
+    from(new File(root, 'shaderpack/mine-shader')) { include 'shaders/**' }
+    archiveFileName = project.shader_pack + ".zip"
+    destinationDirectory = shaderOut.map { it.dir("assets/minemeboost/shaderpacks") }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    doFirst { delete(fileTree(destinationDirectory)) }
+}
+
+processResources {
+    dependsOn 'zipShaderPack', 'mergeResources'
+    from(shaderOut)
+    from(layout.buildDirectory.dir("merged/mergeResources")) {
+        // Only the combined mod's fabric.mod.json (minemeboost's): the three mods' own ones are left out.
+        exclude { e -> e.name == 'fabric.mod.json' }
+    }
+    from(new File(root, 'minemeboost/src/main/resources/fabric.mod.json'))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    filesMatching("assets/minemeboost/shaderpack.txt") { expand "shader_pack": project.shader_pack }
+    // 1.21.9+ key category labels are "key.category.NAME.keys": copy them from the old "key.categories.NAME".
+    filesMatching('assets/*/lang/*.json') {
+        filter { String line ->
+            def m = line =~ /^(\s*)"key\.categories\.(\w+)": (.*?),?\s*$/
+            m.matches() ? line + "\n" + m.group(1) + '"key.category.' + m.group(2) + '.keys": ' + m.group(3) + ',' : line
+        }
+    }
+    // (No refmap: Loom remaps the mixin annotations in the classes themselves, see loom.mixin below.)
+    inputs.property "version", project.version
+    inputs.property "minecraft_range", project.minecraft_range
+    filteringCharset "UTF-8"
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version, "minecraft_version": project.minecraft_version,
+                "minecraft_range": project.minecraft_range, "loader_version": project.loader_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 21; it.options.compilerArgs += ["-Xmaxerrs", "100000"] }
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+
+// In-game tests (same suites as minemeboost/, from minemeboost/src/clienttest with rewrite.txt and overrides/clienttest):
+//   ./gradlew runClientTests -Psuite=quick|full|xray|... [-PextraMods=dir] [-PrunExtra=dir]
+sourceSets {
+    clienttest {
+        java { srcDirs = [layout.buildDirectory.dir("merged/mergeClienttest")] }
+        resources { srcDirs = [new File(root, 'minemeboost/src/clienttest/resources')] }
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+compileClienttestJava.dependsOn 'mergeClienttest'
+
+def clientTestSuite = (project.findProperty("suite") ?: "quick").toString()
+def clientTestRunDir = file("build/clienttest-run-" + clientTestSuite)
+
+tasks.register("clienttestJar", Jar) {
+    from sourceSets.clienttest.output
+    archiveClassifier = "clienttest-dev"
+    destinationDirectory = layout.buildDirectory.dir("clienttest")
+}
+
+tasks.register("remapClienttestJar", net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn tasks.clienttestJar
+    inputFile = tasks.clienttestJar.archiveFile
+    archiveClassifier = "clienttest"
+    destinationDirectory = layout.buildDirectory.dir("clienttest")
+    addNestedDependencies = false
+}
+
+tasks.register("runClientTests", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    // -PmodJars=dir: run jars built before (e.g. the 1.21.10 jars on -Pminecraft_version=1.21.9) instead of building them.
+    if (project.hasProperty("modJars")) {
+        mods.from(fileTree(project.property("modJars")) { include "*.jar" })
+    } else {
+        dependsOn remapJar, tasks.remapClienttestJar
+        mods.from(remapJar.archiveFile)
+        mods.from(tasks.remapClienttestJar.archiveFile)
+    }
+    mods.from(configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${project.fabric_version}")).setTransitive(false))
+    if (project.hasProperty("extraMods")) {
+        mods.from(fileTree(project.property("extraMods")) { include "*.jar" })
+    }
+    jvmArgs.add("-Xmx2G")
+    jvmArgs.add("-Dminemeboost.clienttest.suite=" + clientTestSuite)
+    jvmArgs.add("-Dminemeboost.clienttest.minutes=" + (project.findProperty("minutes") ?: "15"))
+    runDir = clientTestRunDir
+    useXVFB = (project.findProperty("xvfb") ?: "true") != "false"
+    outputs.upToDateWhen { false }
+    doFirst {
+        delete fileTree(clientTestRunDir) { include "saves/**", "screenshots/**", "clienttest/**", "config/**" }
+        copy {
+            from new File(root, 'minemeboost/src/clienttest/run')
+            into clientTestRunDir
+        }
+        if (project.hasProperty("runExtra")) {
+            copy {
+                from project.property("runExtra")
+                into clientTestRunDir
+            }
+        }
+    }
+    finalizedBy "checkClientTests"
+}
+
+tasks.register("checkClientTests") {
+    doLast {
+        def results = new File(clientTestRunDir, "clienttest/results-${clientTestSuite}.txt")
+        if (!results.exists()) {
+            throw new GradleException("No results: the game didn't finish the '${clientTestSuite}' suite (see ${clientTestRunDir}/logs/latest.log)")
+        }
+        def lines = results.readLines()
+        def failed = lines.findAll { it.startsWith("FAIL") || it.startsWith("ERROR") }
+        println "In-game tests (${clientTestSuite}): ${lines.count { it.startsWith('PASS') }} passed, ${failed.size()} failed"
+        failed.each { println "  " + it }
+        if (!failed.isEmpty()) {
+            throw new GradleException("${failed.size()} in-game check(s) failed, see ${results}")
+        }
+    }
+}

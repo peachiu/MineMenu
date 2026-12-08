@@ -1,0 +1,5 @@
+# Overrides of earlier links written for 1.21.6+ (fog renderer, sound results, block render layers): the shared file instead.
+com/minexray/mixin/RenderLayersMixin.java
+com/mineboost/mixin/SoundLimitMixin.java
+com/mineboost/mixin/SmoothFogMixin.java
+com/minemenu/mixin/LavaFogMixin.java

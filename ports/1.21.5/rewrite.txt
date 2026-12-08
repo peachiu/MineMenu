@@ -1,0 +1,5 @@
+# Regex rules applied after the 1.21.11, 1.21.10 and 1.21.8 ones ("regex => replacement"), in order.
+# Camera position: getPos() (getCameraPos since 1.21.6), also in the later versions' overrides
+\.getCameraPos\(\) => .getPos()
+# Minimap: GUI textures take a render layer function before 1.21.6
+context\.drawTexture\(textureId, left, top, size, size, 0, 0, SIZE, SIZE, SIZE, SIZE\); => context.drawTexture(net.minecraft.client.render.RenderLayer::getGuiTextured, textureId, left, top, 0f, 0f, size, size, SIZE, SIZE, SIZE, SIZE);

@@ -1,0 +1,13 @@
+# Rules of earlier links for 1.21.6+ changes that 1.21.5 doesn't have (copied exactly).
+\bcamera\.getPos\(\) => camera.getCameraPos()
+getCamera\(\)\.getPos\(\) => getCamera().getCameraPos()
+context\.getMatrices\(\)\.push\(\) => context.getMatrices().pushMatrix()
+context\.getMatrices\(\)\.pop\(\) => context.getMatrices().popMatrix()
+context\.getMatrices\(\)\.translate\(([^;]+), 0\); => context.getMatrices().translate($1);
+context\.getMatrices\(\)\.scale\(([^;,]+), ([^;,]+), 1(\.0)?f?\); => context.getMatrices().scale($1, $2);
+false, Blocks\.STRUCTURE_VOID\) => false, java.util.List.of(Blocks.STRUCTURE_VOID))
+blockEntity\.read\(data, ([^;]+)\); => blockEntity.read(net.minecraft.storage.NbtReadView.create(net.minecraft.util.ErrorReporter.EMPTY, $1, data));
+context\.drawTexture\(textureId, left, top, size, size, 0, 0, SIZE, SIZE, SIZE, SIZE\); => context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, textureId, left, top, 0f, 0f, size, size, SIZE, SIZE, SIZE, SIZE);
+context\.getMatrices\(\)\.multiply\(RotationAxis\.POSITIVE_Z\.rotationDegrees\(([^;]+)\)\); => context.getMatrices().rotate((float) Math.toRadians($1));
+\.getServerWorld\(\) => .getWorld()
+ScreenshotRecorder\.saveScreenshot\(c\.runDirectory, label \+ "_" \+ name, c\.getFramebuffer\(\), t -> \{\}\) => ScreenshotRecorder.saveScreenshot(c.runDirectory, label + "_" + name, c.getFramebuffer(), 1, t -> {})
