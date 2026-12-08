@@ -9,7 +9,7 @@ def mainProps = new Properties()
 file('../../minemeboost/gradle.properties').withInputStream { mainProps.load(it) }
 ext.mod_version = mainProps.getProperty('mod_version')
 ext.shader_pack = mainProps.getProperty('shader_pack')
-version = project.mod_version + "+mc" + project.minecraft_version
+version = project.mod_version + "+mc" + (project.findProperty("jar_mc") ?: project.minecraft_version)
 group = project.maven_group
 base { archivesName = project.archives_base_name }
 

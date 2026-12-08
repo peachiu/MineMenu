@@ -74,8 +74,11 @@ jobs:
           echo "name=minemeboostxray-v$version" >> "$GITHUB_OUTPUT"
           # The Minecraft versions this release has jars for, for the release title.
           mc="1.21–1.21.1"
-          for port in ../ports/*/; do
-            [ -f "$port/build.gradle" ] && [ ! -f "$port/NOT_READY" ] && mc="$mc, $(grep '^minecraft_version=' "$port/gradle.properties" | cut -d= -f2)"
+          for port in $(ls -d ../ports/*/ | sort -V); do
+            [ -f "$port/build.gradle" ] && [ ! -f "$port/NOT_READY" ] || continue
+            v=$(grep '^jar_mc=' "$port/gradle.properties" | cut -d= -f2) # a jar for several versions, e.g. 1.21.9-1.21.10
+            [ -n "$v" ] || v=$(grep '^minecraft_version=' "$port/gradle.properties" | cut -d= -f2)
+            mc="$mc, ${v/-/–}"
           done
           echo "mc=$mc" >> "$GITHUB_OUTPUT"
           # Versions like 8.0.0-beta.1734.2 are published as pre-releases (and not marked "Latest").

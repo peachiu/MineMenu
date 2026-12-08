@@ -79,7 +79,8 @@ public final class HudModules {
             Minimap.markDirty();
         });
         Bootstrap.onLeaveWorld(() -> {
-            Minimap.release();
+            // Leaving can be reported from the network thread; textures are freed on the render thread.
+            MinecraftClient.getInstance().execute(() -> Guard.run("minimap release", Minimap::release));
             spawnSpots = new long[0];
         });
         LineRenderer.register((sink, camera) -> {
