@@ -68,7 +68,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.WorldPresets;
 import net.minecraft.world.level.LevelInfo;
@@ -222,18 +221,18 @@ abstract class WorldTests extends PlayerTests {
         step(5, c -> { check("Macro: ran its steps (day, Speed on)", srv(() -> sw().getTimeOfDay() % 24000 == 1000) && CheatState.isOn(Feature.SPEED)); off(Feature.SPEED); });
         step(5, c -> { CheatState.toggle(Feature.FLY); Profiles.saveCurrent("test"); String code = Profiles.export("test"); Profiles.delete("test"); String name = Profiles.importCode(code); check("Profiles: export/import share code", "test".equals(name) && CheatConfig.get().profiles.get("test").contains("FLY")); CheatState.toggle(Feature.FLY); });
         step(5, c -> { c.setScreen(new CommandPalette(null)); });
-        step(5, c -> { for (char ch : "set night".toCharArray()) c.currentScreen.charTyped(ch, 0); });
-        step(5, c -> { shot(c, "palette.png"); c.currentScreen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0); });
+        step(5, c -> { for (char ch : "set night".toCharArray()) typeChar(c, ch); });
+        step(5, c -> { shot(c, "palette.png"); pressKey(c, GLFW.GLFW_KEY_ENTER, 0); });
         step(10, c -> check("Command Palette: Enter ran the first match (Set Night)", srv(() -> sw().getTimeOfDay() % 24000 == 13000)));
         // 8.0.0-beta.1735: a key per hack straight from the palette. "´" on a Portuguese keyboard is a dead key that
         // the game may only know by its scancode (key code -1): that's what this simulates.
         step(5, c -> { off(Feature.FLY); CheatConfig.get().keys.remove("feature:FLY"); c.setScreen(new CommandPalette(null)); });
-        step(5, c -> { for (char ch : "fly".toCharArray()) c.currentScreen.charTyped(ch, 0); });
+        step(5, c -> { for (char ch : "fly".toCharArray()) typeChar(c, ch); });
         step(5, c -> {
-            c.currentScreen.keyPressed(GLFW.GLFW_KEY_TAB, 0, 0);
+            pressKey(c, GLFW.GLFW_KEY_TAB, 0);
             shot(c, "palette_waiting_key.png");
-            c.currentScreen.keyPressed(GLFW.GLFW_KEY_UNKNOWN, 35, 0);
-            c.currentScreen.charTyped('\u00b4', 0);
+            pressKey(c, GLFW.GLFW_KEY_UNKNOWN, 35);
+            typeChar(c, '\u00b4');
         });
         step(5, c -> {
             Integer key = CheatConfig.get().keys.get("feature:FLY");
@@ -244,17 +243,17 @@ abstract class WorldTests extends PlayerTests {
             shot(c, "palette_key_set.png");
             c.setScreen(null);
         });
-        step(5, c -> { c.keyboard.onKey(c.getWindow().getHandle(), GLFW.GLFW_KEY_UNKNOWN, 35, GLFW.GLFW_PRESS, 0); c.keyboard.onKey(c.getWindow().getHandle(), GLFW.GLFW_KEY_UNKNOWN, 35, GLFW.GLFW_RELEASE, 0); });
+        step(5, c -> { rawKey(c, GLFW.GLFW_KEY_UNKNOWN, 35, GLFW.GLFW_PRESS); rawKey(c, GLFW.GLFW_KEY_UNKNOWN, 35, GLFW.GLFW_RELEASE); });
         step(5, c -> check("Key ´ while playing: Fly on", CheatState.isOn(Feature.FLY)));
-        step(5, c -> { c.keyboard.onKey(c.getWindow().getHandle(), GLFW.GLFW_KEY_UNKNOWN, 35, GLFW.GLFW_PRESS, 0); c.keyboard.onKey(c.getWindow().getHandle(), GLFW.GLFW_KEY_UNKNOWN, 35, GLFW.GLFW_RELEASE, 0); });
+        step(5, c -> { rawKey(c, GLFW.GLFW_KEY_UNKNOWN, 35, GLFW.GLFW_PRESS); rawKey(c, GLFW.GLFW_KEY_UNKNOWN, 35, GLFW.GLFW_RELEASE); });
         step(5, c -> check("Key ´ again: Fly off", !CheatState.isOn(Feature.FLY)));
         // The key button with the mouse, and a normal key.
         step(5, c -> { CheatConfig.get().keys.remove("feature:SPEED"); c.setScreen(new CommandPalette(null)); });
-        step(5, c -> { for (char ch : "speed".toCharArray()) c.currentScreen.charTyped(ch, 0); });
+        step(5, c -> { for (char ch : "speed".toCharArray()) typeChar(c, ch); });
         step(5, c -> {
             int left = (c.currentScreen.width - 360) / 2;
-            c.currentScreen.mouseClicked(left + 360 - 20, 60, 0);
-            c.currentScreen.keyPressed(GLFW.GLFW_KEY_RIGHT_BRACKET, 0, 0);
+            clickAt(c, left + 360 - 20, 60, 0);
+            pressKey(c, GLFW.GLFW_KEY_RIGHT_BRACKET, 0);
         });
         step(5, c -> {
             check("Palette key button: a click then ] gives the first row that key", CheatConfig.get().keys.containsValue(GLFW.GLFW_KEY_RIGHT_BRACKET));
@@ -266,7 +265,7 @@ abstract class WorldTests extends PlayerTests {
         step(5, c -> { action(ServerCheats.Action.DAY); c.setScreen(new MineMenuScreen()); });
         step(10, c -> shot(c, "menu_player.png"));
         for (String page : new String[]{"Build", "Fun", "Utility", "Items"}) {
-            step(5, c -> { for (var child : c.currentScreen.children()) if (child instanceof net.minecraft.client.gui.widget.ButtonWidget bw && bw.getMessage().getString().equals(page)) { bw.onPress(); break; } });
+            step(5, c -> { for (var child : c.currentScreen.children()) if (child instanceof net.minecraft.client.gui.widget.ButtonWidget bw && bw.getMessage().getString().equals(page)) { pressButton(bw); break; } });
             step(10, c -> shot(c, "menu_" + page.toLowerCase() + ".png"));
         }
         for (String theme : new String[]{"light", "glass", "dark"}) {

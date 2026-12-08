@@ -105,8 +105,8 @@ class ShaderSuite extends Harness {
         step(40, c -> {
             run(() -> {
                 var w = sw();
-                server.getGameRules().get(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE).set(false, server);
-                server.getGameRules().get(net.minecraft.world.GameRules.DO_WEATHER_CYCLE).set(false, server);
+                com.minemenu.compat.Rules.set(server, com.minemenu.compat.Rules.Rule.DAYLIGHT_CYCLE, false);
+                com.minemenu.compat.Rules.set(server, com.minemenu.compat.Rules.Rule.WEATHER_CYCLE, false);
                 w.setTimeOfDay(2500); // morning sun: long shadows
                 w.setWeather(12000, 0, false, false);
                 for (var q : net.minecraft.util.math.BlockPos.iterate(rel(-24, -3, -36), rel(24, -1, 12))) w.setBlockState(q,
@@ -160,7 +160,7 @@ class ShaderSuite extends Harness {
                     .filter(b -> b.getMessage().getString().contains("mine-shader")).findFirst();
             check("Iris's Shader Packs screen has the Tune button", button.isPresent());
             shot(c, "iris_screen.png");
-            button.ifPresent(b -> ((net.minecraft.client.gui.widget.PressableWidget) b).onPress());
+            button.ifPresent(b -> pressButton((net.minecraft.client.gui.widget.PressableWidget) b));
         });
         step(20, c -> {
             check("the Tune button opens the tuner", c.currentScreen instanceof com.minemeboost.ShaderTuneScreen);

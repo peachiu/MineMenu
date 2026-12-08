@@ -152,7 +152,7 @@ class FullSuite extends XrayTests {
         step(15, c -> { shot(c, "pt_1366_mineboost.png"); c.setScreen(new com.mineboost.tools.BoostToolsScreen(null)); });
         step(15, c -> { shot(c, "pt_1366_tools.png"); c.setScreen(new com.minemenu.build.SchematicBrowserScreen(null)); });
         step(15, c -> { shot(c, "pt_1366_schematics.png"); c.setScreen(new com.minemenu.ui.CommandPalette(null)); });
-        step(5, c -> { for (char ch : "voar".toCharArray()) c.currentScreen.charTyped(ch, 0); });
+        step(5, c -> { for (char ch : "voar".toCharArray()) typeChar(c, ch); });
         step(10, c -> { shot(c, "pt_1366_palette.png"); c.setScreen(null);
             com.minemenu.core.CheatConfig.get().theme = "dark";
             c.options.language = "en_us";

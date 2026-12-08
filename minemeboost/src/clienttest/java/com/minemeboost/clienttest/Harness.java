@@ -136,6 +136,12 @@ public abstract class Harness {
     protected ServerWorld sw() { return host().getServerWorld(); }
     protected void shot(MinecraftClient c, String name) { ScreenshotRecorder.saveScreenshot(c.runDirectory, label + "_" + name, c.getFramebuffer(), t -> {}); }
     protected void step(int w, Consumer<MinecraftClient> a) { steps.add(new Step(w, a)); }
+    // Simulated input, in one place so other Minecraft versions can adapt it (ports/*/rewrite.txt).
+    protected static void typeChar(MinecraftClient c, char ch) { c.currentScreen.charTyped(ch, 0); }
+    protected static void pressKey(MinecraftClient c, int key, int scancode) { c.currentScreen.keyPressed(key, scancode, 0); }
+    protected static void clickAt(MinecraftClient c, double x, double y, int button) { c.currentScreen.mouseClicked(x, y, button); }
+    protected static void rawKey(MinecraftClient c, int key, int scancode, int action) { c.keyboard.onKey(c.getWindow().getHandle(), key, scancode, action, 0); }
+    protected static void pressButton(net.minecraft.client.gui.widget.PressableWidget button) { button.onPress(); }
     protected void tp(double dx, double dy, double dz, float yaw, float pitch) {
         run(() -> host().networkHandler.requestTeleport(base.getX() + 0.5 + dx, base.getY() + dy, base.getZ() + 0.5 + dz, yaw, pitch));
     }
@@ -196,8 +202,8 @@ public abstract class Harness {
             base = new BlockPos((int) host().getX(), 150, (int) host().getZ());
             for (BlockPos q : BlockPos.iterate(rel(-30, -3, -40), rel(30, -1, 30))) w.setBlockState(q, Blocks.STONE.getDefaultState());
             for (BlockPos q : BlockPos.iterate(rel(-30, 0, -40), rel(30, 20, 30))) w.setBlockState(q, Blocks.AIR.getDefaultState());
-            server.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, server);
-            server.getGameRules().get(GameRules.DO_DAYLIGHT_CYCLE).set(false, server);
+            com.minemenu.compat.Rules.set(server, com.minemenu.compat.Rules.Rule.MOB_SPAWNING, false);
+            com.minemenu.compat.Rules.set(server, com.minemenu.compat.Rules.Rule.DAYLIGHT_CYCLE, false);
             w.setTimeOfDay(6000);
             host().changeGameMode(GameMode.SURVIVAL);
             host().getInventory().clear();

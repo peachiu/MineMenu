@@ -19,7 +19,7 @@ class XrayMeasureSuite extends Harness {
         step(200, c -> {
             run(() -> {
                 host().changeGameMode(GameMode.SPECTATOR);
-                server.getGameRules().get(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE).set(false, server);
+                com.minemenu.compat.Rules.set(server, com.minemenu.compat.Rules.Rule.DAYLIGHT_CYCLE, false);
             });
             for (XrayMode mode : XrayMode.values()) XrayConfig.get().set(mode, false);
             XrayConfig.get().adaptiveRange = false;

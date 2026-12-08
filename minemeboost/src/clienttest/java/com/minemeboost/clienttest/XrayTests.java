@@ -374,7 +374,7 @@ abstract class XrayTests extends WorldTests {
             com.minemenu.op.Cmd.run(c, "gamerule doInsomnia false", "difficulty hard");
         });
         step(20, c -> {
-            check("Server Admin: game rule and difficulty changed", srv(() -> !server.getGameRules().getBoolean(net.minecraft.world.GameRules.DO_INSOMNIA)
+            check("Server Admin: game rule and difficulty changed", srv(() -> !com.minemenu.compat.Rules.get(server, com.minemenu.compat.Rules.Rule.INSOMNIA)
                     && server.getSaveProperties().getDifficulty() == net.minecraft.world.Difficulty.HARD));
             com.minemenu.op.Cmd.run(c, "gamerule doInsomnia true", "difficulty normal");
             c.setScreen(null);

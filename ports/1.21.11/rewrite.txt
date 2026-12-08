@@ -155,3 +155,21 @@ structure\.createStructureStart\(world\.getRegistryManager\(\), => structure.cre
 ItemStack left = player\.eatFood\(player\.getEntityWorld\(\), stack, food\); => ItemStack left = stack.finishUsing(player.getEntityWorld(), player);
 # Morph: the mob body drawn instead of you uses the 1.21.1 entity renderer; not on 1.21.11 yet (powers still work)
 MinecraftClient\.getInstance\(\)\.getEntityRenderDispatcher\(\)\.getRenderer\(body\)\.render\(body, yaw, tickDelta, matrices, consumers, light\); => // not on Minecraft 1.21.11 yet (entity render states)
+
+# Tests: simulated input (Harness helpers), game rules class for world creation, screenshots
+c\.currentScreen\.charTyped\(ch, 0\); => c.currentScreen.charTyped(new net.minecraft.client.input.CharInput(ch, 0));
+c\.currentScreen\.keyPressed\(key, scancode, 0\); => c.currentScreen.keyPressed(new net.minecraft.client.input.KeyInput(key, scancode, 0));
+c\.currentScreen\.mouseClicked\(x, y, button\); => c.currentScreen.mouseClicked(new net.minecraft.client.gui.Click(x, y, new net.minecraft.client.input.MouseInput(button, 0)), false);
+c\.keyboard\.onKey\(c\.getWindow\(\)\.getHandle\(\), key, scancode, action, 0\); => com.minemenu.core.Keys.onKey(c, key, scancode, action, 0);
+\{ button\.onPress\(\); \} => { button.onPress(new net.minecraft.client.input.KeyInput(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0, 0)); }
+import net\.minecraft\.world\.GameRules; => import net.minecraft.world.rule.GameRules;
+new GameRules\(\) => new GameRules(net.minecraft.resource.featuretoggle.FeatureFlags.DEFAULT_ENABLED_FEATURES)
+\btype\.create\(sw\(\)\) => type.create(sw(), net.minecraft.entity.SpawnReason.COMMAND)
+host\(\)\.kill\(\) => host().kill(sw())
+\ba\.getPos\(\)\.add => a.getEntityPos().add
+getInventory\(\)\.selectedSlot = ([^;]+); => getInventory().setSelectedSlot($1);
+\.teleport\(([^,;]+), ([^,;]+), ([^,;]+), ([^,;]+), Set\.of\(\), ([^,;]+), ([^,;)]+)\) => .teleport($1, $2, $3, $4, Set.of(), $5, $6, false)
+ScreenshotRecorder\.saveScreenshot\(c\.runDirectory, label \+ "_" \+ name, c\.getFramebuffer\(\), t -> \{\}\) => ScreenshotRecorder.saveScreenshot(c.runDirectory, label + "_" + name, c.getFramebuffer(), 1, t -> {})
+(net\.minecraft\.client\.util\.)?ScreenshotRecorder\.takeScreenshot\(c\.getFramebuffer\(\)\) => com.minemeboost.clienttest.Frames.latest(c)
+\bimage\.getColor\( => com.minemeboost.clienttest.Frames.abgr(image, 
+void startWatchdog\(\) \{ => void startWatchdog() { com.minemeboost.clienttest.Frames.start();

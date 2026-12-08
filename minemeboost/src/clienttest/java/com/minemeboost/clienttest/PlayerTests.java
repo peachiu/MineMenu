@@ -68,7 +68,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.WorldPresets;
 import net.minecraft.world.level.LevelInfo;
@@ -94,8 +93,8 @@ abstract class PlayerTests extends Harness {
                 base = new BlockPos((int) host().getX(), 150, (int) host().getZ());
                 for (BlockPos q : BlockPos.iterate(rel(-30, -3, -40), rel(30, -1, 30))) w.setBlockState(q, Blocks.STONE.getDefaultState());
                 for (BlockPos q : BlockPos.iterate(rel(-30, 0, -40), rel(30, 20, 30))) w.setBlockState(q, Blocks.AIR.getDefaultState());
-                server.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, server);
-                server.getGameRules().get(GameRules.DO_DAYLIGHT_CYCLE).set(false, server);
+                com.minemenu.compat.Rules.set(server, com.minemenu.compat.Rules.Rule.MOB_SPAWNING, false);
+                com.minemenu.compat.Rules.set(server, com.minemenu.compat.Rules.Rule.DAYLIGHT_CYCLE, false);
                 w.setTimeOfDay(6000);
                 host().changeGameMode(GameMode.SURVIVAL);
                 host().getInventory().clear();
