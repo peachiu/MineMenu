@@ -1,1 +1,5 @@
 # Shared files this Minecraft version leaves out (one path per line, e.g. com/minemenu/Foo.java).
+# Render Scale isn't available on 1.21.11 yet (stub in overrides): its hook into GameRenderer goes too.
+com/mineboost/mixin/RenderScaleMixin.java
+# Morph's body rendering hook (entity render states since 1.21.2): not on 1.21.11 yet
+com/minemenu/mixin/MorphRenderMixin.java

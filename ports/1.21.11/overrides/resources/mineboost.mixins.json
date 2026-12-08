@@ -1,0 +1,32 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.mineboost.mixin",
+  "plugin": "com.mineboost.MineBoostMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BlockEntityRenderDispatcherMixin",
+    "EntityRenderDispatcherMixin",
+    "EntityRendererMixin",
+    "FarEntityTickMixin",
+    "InGameHudMixin",
+    "ItemEntityRendererMixin",
+    "KeyboardMixin",
+    "LivingEntityRendererMixin",
+    "MinecraftClientFramebufferAccessor",
+    "MinecraftClientMixin",
+    "MouseMixin",
+    "ParticleAccessor",
+    "ParticleManagerMixin",
+    "ProfilerResultAccessor",
+    "SectionCullingMixin",
+    "SmoothFogMixin",
+    "SoundLimitMixin",
+    "SpriteAtlasTextureMixin",
+    "WorldRendererMixin",
+    "WorldRendererOutlineAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

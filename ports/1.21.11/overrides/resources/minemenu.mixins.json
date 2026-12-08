@@ -1,0 +1,33 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.minemenu.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FluidBlockMixin",
+    "LivingEntityMixin",
+    "MobEntityAccessor",
+    "PhaseMixin",
+    "PlayerEntityMixin",
+    "ProjectileAccessor",
+    "ProjectileEntityMixin",
+    "StructureTemplateAccessor",
+    "WorldBlockRecorderMixin"
+  ],
+  "client": [
+    "ClientBlockUpdateMixin",
+    "FishingBobberEntityAccessor",
+    "FullBrightMixin",
+    "GameRendererMixin",
+    "HandledScreenAccessor",
+    "HandledScreenMixin",
+    "HealthBarMixin",
+    "KeyboardMixin",
+    "LavaFogMixin",
+    "MinecraftClientAccessor",
+    "MouseMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

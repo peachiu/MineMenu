@@ -328,5 +328,6 @@
   "mineboost.value.off": "Desl.",
   "mineboost.value.off_100": "Desl. (100%)",
   "mineboost.value.on": "Ligado",
-  "mineboost.value.unlimited": "Ilimitado"
+  "mineboost.value.unlimited": "Ilimitado",
+  "mineboost.lock.not_on_this_version": "Ainda não disponível nesta versão do Minecraft."
 }

@@ -87,7 +87,7 @@ GameMode\.byName\( => GameMode.byId(
 context\.getMatrices\(\)\.push\(\) => context.getMatrices().pushMatrix()
 context\.getMatrices\(\)\.pop\(\) => context.getMatrices().popMatrix()
 context\.getMatrices\(\)\.translate\(([^;]+), 0\); => context.getMatrices().translate($1);
-context\.getMatrices\(\)\.scale\(([^;,]+), ([^;,]+), 1(\.0f?)?\); => context.getMatrices().scale($1, $2);
+context\.getMatrices\(\)\.scale\(([^;,]+), ([^;,]+), 1(\.0)?f?\); => context.getMatrices().scale($1, $2);
 Registries\.ITEM_GROUP\.getOrThrow\(key\)\.getDisplayStacks => Registries.ITEM_GROUP.getOrThrow(key).value().getDisplayStacks
 
 # Misc API changes
@@ -122,3 +122,36 @@ description\.drawCenterWithShadow\(context, ([^,]+), ([^)]+)\) => description.dr
         WorldRenderEvents\.LAST\.register\(context -> \{\s*if \(allowed\) \{\s*guard\("MineXray drawing", \(\) -> \{\s*EspRenderer\.render\(context\);\s*OverlayRenderer\.render\(context\);\s*com\.minexray\.render\.LabelRenderer\.capture\(context\);\s*\}\);\s*\}\s*\}\); => ClientTickEvents.END_CLIENT_TICK.register(client -> { if (allowed) { guard("MineXray drawing", () -> { EspRenderer.render(client); OverlayRenderer.render(client); com.minexray.render.LabelRenderer.tick(client); }); } });
 import net\.fabricmc\.fabric\.api\.client\.rendering\.v1\.WorldRenderEvents; => import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net\.fabricmc\.fabric\.api\.client\.rendering\.v1\.WorldRenderContext; => import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+# MineBoost screen: Impostors greyed out on this version (stub)
+if \(Compat\.IRIS\) \{\s*lock\(BoostOptions\.impostorsOption, => lock(BoostOptions.impostorsOption, com.mineboost.Tr.get("mineboost.lock.not_on_this_version", "Not available on this Minecraft version yet.")); if (Compat.IRIS) { lock(BoostOptions.impostorsOption,
+
+WorldRenderEvents\.END\.register\( => WorldRenderEvents.END_MAIN.register(
+\.getTickDelta\(true\) => .getTickProgress(true)
+# Armour: items with the EQUIPPABLE component since 1.21.5 (ArmorItem / AnimalArmorItem are gone)
+import net\.minecraft\.item\.AnimalArmorItem; => // (AnimalArmorItem: gone in 1.21.5)
+import net\.minecraft\.item\.ArmorItem; => // (ArmorItem: gone in 1.21.5)
+return item instanceof ArmorItem && !\(item instanceof AnimalArmorItem\); => var equippable = item.getComponents().get(net.minecraft.component.DataComponentTypes.EQUIPPABLE); return equippable != null && equippable.slot().getType() == net.minecraft.entity.EquipmentSlot.Type.HUMANOID_ARMOR;
+return isPlayerArmor\(item\) \? \(\(ArmorItem\) item\)\.getSlotType\(\) : null; => return isPlayerArmor(item) ? item.getComponents().get(net.minecraft.component.DataComponentTypes.EQUIPPABLE).slot() : null;
+
+# Text colours are ARGB since 1.21.6 (alpha 0 = invisible): the mod's own text calls add alpha when missing
+\bcontext\.drawTextWithShadow\( => com.minemenu.compat.Gui.drawTextWithShadow(context, 
+\bcontext\.drawCenteredTextWithShadow\( => com.minemenu.compat.Gui.drawCenteredTextWithShadow(context, 
+\bcontext\.drawText\( => com.minemenu.compat.Gui.drawText(context, 
+
+# Minimap texture (1.21.5+ textures and GUI pipelines)
+new NativeImageBackedTexture\(SIZE, SIZE, true\) => new NativeImageBackedTexture("minemenu_minimap", SIZE, SIZE, true)
+textureId = client\.getTextureManager\(\)\.registerDynamicTexture\("minemenu_minimap", texture\); => textureId = net.minecraft.util.Identifier.of("minemenu", "dynamic/minimap"); client.getTextureManager().registerTexture(textureId, texture);
+context\.drawTexture\(textureId, left, top, size, size, 0, 0, SIZE, SIZE, SIZE, SIZE\); => context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, textureId, left, top, 0f, 0f, size, size, SIZE, SIZE, SIZE, SIZE);
+context\.getMatrices\(\)\.multiply\(RotationAxis\.POSITIVE_Z\.rotationDegrees\(([^;]+)\)\); => context.getMatrices().rotate((float) Math.toRadians($1));
+
+# Creators: tooltips hidden with TOOLTIP_DISPLAY, UNBREAKABLE is a Unit, potion contents got a custom name (1.21.2-1.21.5)
+import net\.minecraft\.component\.type\.UnbreakableComponent; => // (UnbreakableComponent: UNBREAKABLE is a Unit since 1.21.5)
+\.build\(\)\.withShowInTooltip\(!hide\) => .build()
+new UnbreakableComponent\(!hide\) => net.minecraft.util.Unit.INSTANCE
+stack\.set\(DataComponentTypes\.HIDE_ADDITIONAL_TOOLTIP, Unit\.INSTANCE\); => stack.set(DataComponentTypes.TOOLTIP_DISPLAY, net.minecraft.component.type.TooltipDisplayComponent.DEFAULT.with(DataComponentTypes.ENCHANTMENTS, true).with(DataComponentTypes.ATTRIBUTE_MODIFIERS, true).with(DataComponentTypes.UNBREAKABLE, true).with(DataComponentTypes.POTION_CONTENTS, true));
+new PotionContentsComponent\(Optional\.empty\(\), Optional\.of\(color\), list\) => new PotionContentsComponent(Optional.empty(), Optional.of(color), list, Optional.empty())
+structure\.createStructureStart\(world\.getRegistryManager\(\), => structure.createStructureStart(entry, world.getRegistryKey(), world.getRegistryManager(), 
+!food\.effects\(\)\.isEmpty\(\) => (stack.get(DataComponentTypes.CONSUMABLE) != null && !stack.get(DataComponentTypes.CONSUMABLE).onConsumeEffects().isEmpty())
+ItemStack left = player\.eatFood\(player\.getEntityWorld\(\), stack, food\); => ItemStack left = stack.finishUsing(player.getEntityWorld(), player);
+# Morph: the mob body drawn instead of you uses the 1.21.1 entity renderer; not on 1.21.11 yet (powers still work)
+MinecraftClient\.getInstance\(\)\.getEntityRenderDispatcher\(\)\.getRenderer\(body\)\.render\(body, yaw, tickDelta, matrices, consumers, light\); => // not on Minecraft 1.21.11 yet (entity render states)

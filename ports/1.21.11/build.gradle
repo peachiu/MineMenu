@@ -30,6 +30,7 @@ def mergeSources = { String name, List<File> shared, File overrides ->
         } }
         from(overrides) { exclude '.keep' }
         into layout.buildDirectory.dir("merged/" + name)
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE // e.g. each module's own fabric.mod.json (processResources picks the combined one)
         inputs.file(file('overrides/removed.txt')).optional()
     }
 }
@@ -60,9 +61,6 @@ sourceSets {
 sourceSets.main.compileClasspath += sourceSets.modmenuStub.output
 compileJava.dependsOn 'mergeJava'
 
-loom {
-    mixin { defaultRefmapName = "minemeboost-refmap.json" }
-}
 
 def shaderOut = layout.buildDirectory.dir("generated/shaderpack")
 tasks.register('zipShaderPack', Zip) {
@@ -91,9 +89,7 @@ processResources {
             m.matches() ? line + "\n" + m.group(1) + '"key.category.' + m.group(2) + '.keys": ' + m.group(3) + ',' : line
         }
     }
-    filesMatching(['mineboost.mixins.json', 'minemenu.mixins.json', 'minexray.mixins.json']) {
-        filter { String line -> line.contains('"required"') ? line + '\n  "refmap": "minemeboost-refmap.json",' : line }
-    }
+    // (Loom 1.13 remaps mixin annotations in the classes themselves: no refmap.)
     inputs.property "version", project.version
     inputs.property "minecraft_range", project.minecraft_range
     filteringCharset "UTF-8"

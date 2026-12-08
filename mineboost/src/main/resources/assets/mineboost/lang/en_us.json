@@ -328,5 +328,6 @@
   "mineboost.value.off": "Off",
   "mineboost.value.off_100": "Off (100%)",
   "mineboost.value.on": "On",
-  "mineboost.value.unlimited": "Unlimited"
+  "mineboost.value.unlimited": "Unlimited",
+  "mineboost.lock.not_on_this_version": "Not available on this Minecraft version yet."
 }
